@@ -1,0 +1,40 @@
+# --- 依存関係 (Dependencies) ---
+node_modules/
+/npm-debug.log
+/yarn-error.log
+
+# --- ビルド出力 (Build Output) ---
+# electron-builder や webpack などが生成するフォルダ
+dist/
+dist-electron/
+out/
+build/
+release/
+
+# --- OS生成ファイル (OS Generated) ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- エディタ設定 (Editor Config) ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- 環境変数 (Environment Variables) ---
+# APIキーなどを書く場合は必須
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- その他 ---
+# 一時ファイルなど
+*.tmp
+*.temp

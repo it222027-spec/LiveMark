@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>CodeMirror Live Preview</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="toolbar">
+        <button id="toolbar-undo" title="元に戻す (Ctrl+Z)">↩</button>
+        <button id="toolbar-redo" title="やり直し (Ctrl+Y)">↪</button>
+        <button id="toolbar-h2" title="H2見出し (Ctrl+2)">H2</button>
+        <button id="toolbar-h3" title="H3見出し (Ctrl+3)">H3</button>
+        <div class="toolbar-dropdown-container">
+            <button id="toolbar-hn" title="他の見出し">Hn</button>
+            <div class="toolbar-dropdown-menu">
+                <button id="toolbar-h1" title="H1見出し (Ctrl+1)">H1</button>
+                <button id="toolbar-h4" title="H4見出し (Ctrl+4)">H4</button>
+                <button id="toolbar-h5" title="H5見出し (Ctrl+5)">H5</button>
+                <button id="toolbar-h6" title="H6見出し (Ctrl+6)">H6</button>
+            </div>
+        </div>
+        <button id="toolbar-bold" title="太字 (Ctrl+B)">**B**</button>
+        <button id="toolbar-italic" title="イタリック (Ctrl+I)">*I*</button>
+        <button id="toolbar-strike" title="打ち消し線">~~S~~</button>
+        <button id="toolbar-link" title="リンク (Ctrl+K)">[ ]( )</button>
+        <button id="toolbar-quote" title="引用 (Ctrl+Shift+Q)">"</button>
+        <button id="toolbar-code" title="インラインコード (Ctrl+E)">` `</button>
+        <button id="toolbar-code-block" title="コードブロック (Ctrl+Shift+C)">{ }</button>
+        <button id="toolbar-ul" title="箇条書き (Ctrl+Shift+U)">•</button>
+        <button id="toolbar-ol" title="番号付き (Ctrl+Shift+O)">1.</button>
+        <button id="toolbar-hr" title="水平線 (Ctrl+Shift+-)">—</button>
+    </div>
+
+    <div id="editor"></div>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>

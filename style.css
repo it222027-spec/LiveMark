@@ -1,0 +1,317 @@
+/* CodeMirrorの基本的なスタイル */
+.cm-editor {
+    height: 90vh;
+    font-size: 16px;
+    font-family: sans-serif;
+}
+
+/* --- 見出し (H1〜H6) --- */
+.cm-live-h1, .cm-live-h2, .cm-live-h3,
+.cm-live-h4, .cm-live-h5, .cm-live-h6 {
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+.cm-live-h-text1, .cm-live-h-text2, .cm-live-h-text3,
+.cm-live-h-text4, .cm-live-h-text5, .cm-live-h-text6 {
+    line-height: 1.2;
+    font-weight: 600;
+    display: inline-block;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+}
+.cm-live-h-text1 { font-size: 2em; }
+.cm-live-h-text2 { font-size: 1.8em; }
+.cm-live-h-text3 { font-size: 1.6em; }
+.cm-live-h-text4 { font-size: 1.4em; }
+.cm-live-h-text5 { font-size: 1.2em; }
+.cm-live-h-text6 { font-size: 1.1em; color: #666; }
+
+/* --- 引用 --- */
+.cm-live-quote {
+    background-color: #f0f0f0;
+    border-left: 4px solid #ccc;
+    padding-left: 10px;
+    color: #555;
+}
+
+/* --- リスト --- */
+.cm-live-li {
+    list-style: none;
+    position: relative;
+    padding-left: 2.2em;
+}
+.cm-live-li::before {
+    content: '•';
+    position: absolute;
+    left: 0.20em; 
+    font-size: 1.2em;
+    line-height: 1;
+}
+.cm-hide-marker {
+    font-size: 0;
+    color: transparent;
+}
+
+/* --- 水平線 --- */
+.cm-live-widget-hr {
+    border: none;
+    border-top: 2px solid #ccc;
+    margin: 0;
+    padding-top: 1em;
+    padding-bottom: 1em;
+}
+
+
+/* --- コードブロック (デザイン設定) --- */
+:root {
+    --cb-border-color: #d0d7de;
+    --cb-header-bg: #eff1f3;
+    --cb-body-bg: #f6f8fa;
+    --cb-radius: 6px;
+}
+
+/* A. ヘッダー */
+.cm-code-header-container {
+    background-color: var(--cb-header-bg);
+    border: 1px solid var(--cb-border-color);
+    border-bottom: none;
+    border-radius: var(--cb-radius) var(--cb-radius) 0 0;
+    
+    padding: 4px 8px; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    /* マージンなどは親要素の:hasで制御するので、ここはシンプルに */
+    margin: 1em 0 0 0;
+    
+    font-family: sans-serif;
+    font-size: 12px; /* 親でfont-size:0にするため、ここで再定義必須 */
+    line-height: 1.5;
+    box-sizing: border-box;
+    user-select: none;
+    
+    /* 隙間埋め用：下方向に影を落とす */
+    box-shadow: 0 1px 0 var(--cb-header-bg);
+    position: relative;
+    z-index: 5;
+}
+
+/* B. コード行 */
+.cm-live-code-line {
+    background-color: var(--cb-body-bg);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    margin: 0;
+    position: relative; 
+    z-index: 1;
+}
+/* 左右のボーダー (疑似要素) */
+.cm-live-code-line::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 1px;
+    background-color: var(--cb-border-color);
+    z-index: 10;
+}
+.cm-live-code-line::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 1px;
+    background-color: var(--cb-border-color);
+    z-index: 10;
+}
+
+/* C. フッター */
+.cm-code-footer {
+    height: 6px;
+    background-color: var(--cb-body-bg);
+    border: 1px solid var(--cb-border-color);
+    border-top: none;
+    border-radius: 0 0 var(--cb-radius) var(--cb-radius);
+    
+    margin: 0 0 1em 0;
+    box-sizing: border-box;
+    
+    /* 隙間埋め用：上方向に影を落とす */
+    box-shadow: 0 -1px 0 var(--cb-body-bg);
+    position: relative;
+    z-index: 5;
+}
+
+/* D. 内部行番号ウィジェット */
+.cm-code-line-number {
+    display: inline-block;
+    width: 3em;
+    text-align: right;
+    margin-right: 1em;
+    padding-right: 0.5em;
+    color: #bbb;
+    user-select: none;
+    background-color: transparent; 
+    border-right: 1px solid transparent; 
+    font-size: 0.9em;
+    vertical-align: top;
+}
+
+/* --- ★隙間抹殺用の最強設定★ --- */
+/* ヘッダーまたはフッターを持っている「親の行 (.cm-line)」を特定し、
+   その余白・高さ・フォントサイズを強制的にゼロにする */
+
+div.cm-line:has(.cm-code-header-container),
+div.cm-line:has(.cm-code-footer) {
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important; /* これが重要！改行コード分の隙間も消す */
+    min-height: 0 !important;
+}
+
+
+/* --- インライン要素など (変更なし) --- */
+.cm-live-bold { font-weight: bold; }
+.cm-live-em { font-style: italic; }
+.cm-live-s { text-decoration: line-through; }
+.cm-live-code {
+    font-family: monospace;
+    background-color: #f0f0f0;
+    border-radius: 3px;
+    padding: 0.1em 0.3em;
+    font-size: 0.9em;
+}
+.cm-live-link {
+    color: #0366d6;
+    text-decoration: none;
+    cursor: pointer;
+}
+.cm-live-link:hover {
+    text-decoration: underline;
+}
+.cm-live-widget-image {
+    max-width: 100%;
+    display: block;
+    margin: 0;
+}
+
+/* --- アクティブ行のリセット --- */
+.cm-activeLine.cm-live-quote,
+.cm-activeLine.cm-live-li,
+.cm-activeLine .cm-live-link,
+.cm-activeLine .cm-live-bold,
+.cm-activeLine .cm-live-s,
+.cm-activeLine .cm-live-em,
+.cm-activeLine .cm-live-code,
+.cm-activeLine .cm-live-h-text1,
+.cm-activeLine .cm-live-h-text2,
+.cm-activeLine .cm-live-h-text3,
+.cm-activeLine .cm-live-h-text4,
+.cm-activeLine .cm-live-h-text5,
+.cm-activeLine .cm-live-h-text6 {
+    background-color: transparent;
+    border-left: none;
+    padding-left: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+    font-style: normal;
+    font-family: inherit;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.cm-activeLine.cm-live-li::before { content: ''; }
+.cm-activeLine .cm-hide-marker { font-size: inherit; color: inherit; }
+.cm-activeLine .cm-code-line-number {
+    background-color: transparent;
+    border-right: none;
+    color: transparent;
+}
+
+/* --- ツールバー --- */
+#toolbar {
+    background-color: #f8f8f8;
+    border-bottom: 1px solid #ddd;
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+#toolbar button {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-family: sans-serif;
+    cursor: pointer;
+    line-height: 1.5;
+}
+#toolbar button:hover {
+    background-color: #f0f0f0;
+    border-color: #bbb;
+}
+#toolbar-bold { font-weight: bold; }
+#toolbar-italic { font-style: italic; }
+.toolbar-dropdown-container { position: relative; display: inline-block; }
+.toolbar-dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background-color: #ffffff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); z-index: 10; min-width: 60px; }
+.toolbar-dropdown-container:hover .toolbar-dropdown-menu { display: block; }
+.toolbar-dropdown-menu button { display: block; width: 100%; text-align: left; border: none; border-radius: 0; border-bottom: 1px solid #f0f0f0; }
+.toolbar-dropdown-menu button:last-child { border-bottom: none; }
+.cm-lineNumbers .cm-gutterElement { display: flex; align-items: center; line-height: unset !important; }
+
+/* キーワード (function, def, return, import など) */
+.cm-live-code-line .tok-keyword,
+.cm-live-code-line .tok-typeName,
+.cm-live-code-line .tok-typeDefinition {
+    color: #d73a49 !important; /* 赤 */
+    font-weight: bold;
+}
+
+/* 関数名・定義名 */
+.cm-live-code-line .tok-definition,
+.cm-live-code-line .tok-function {
+    color: #6f42c1 !important; /* 紫 */
+}
+
+/* 変数名・プロパティ名 */
+.cm-live-code-line .tok-propertyName, 
+.cm-live-code-line .tok-variableName {
+    color: #005cc5 !important; /* 青 */
+}
+
+/* 文字列 ("world" など) */
+.cm-live-code-line .tok-string,
+.cm-live-code-line .tok-string2 {
+    color: #032f62 !important; /* 濃い青 */
+}
+
+/* 数字 */
+.cm-live-code-line .tok-number {
+    color: #005cc5 !important;
+}
+
+/* コメント */
+.cm-live-code-line .tok-comment {
+    color: #6a737d !important; /* グレー */
+    font-style: italic;
+}
+
+/* その他 (演算子や句読点) */
+.cm-live-code-line .tok-punctuation,
+.cm-live-code-line .tok-operator {
+    color: #24292e !important;
+}
+
+/* --- 数字リスト (Ordered List) --- */
+.cm-live-ol {
+    position: relative;
+    padding-left: 1em; /* 少しインデントしてリストっぽく見せる */
+}
+
+.cm-live-ol-marker {
+    font-weight: bold;
+    color: #005cc5; /* 青色で強調 */
+    margin-right: 0.5em;
+}
