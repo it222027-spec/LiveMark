@@ -17,7 +17,7 @@ function createWindow() {
         webPreferences: {
             // ★ここを変更: requireを使えるようにする設定
             nodeIntegration: true,
-            contextIsolation: false, 
+            contextIsolation: false,
             preload: path.join(__dirname, 'preload.js')
         }
     });
@@ -49,7 +49,6 @@ ipcMain.on('show-file-context-menu', (event, filePath, isDirectory) => {
         {
             label: '削除 (Delete)',
             click: async () => {
-                // 削除確認ダイアログ
                 const { response } = await dialog.showMessageBox(mainWindow, {
                     type: 'warning',
                     buttons: ['キャンセル', '削除'],
@@ -59,16 +58,22 @@ ipcMain.on('show-file-context-menu', (event, filePath, isDirectory) => {
                     detail: 'この操作は取り消せません。'
                 });
 
-                if (response === 1) { // 「削除」が押されたら
+                if (response === 1) {
                     try {
                         if (isDirectory) {
                             fs.rmSync(filePath, { recursive: true, force: true });
                         } else {
                             fs.unlinkSync(filePath);
                         }
-                        // レンダラーに「ファイルツリーを更新して」と合図を送る
-                        event.sender.send('refresh-file-tree');
+
+                        // ★デバッグログ追加
+                        console.log("✅ [Main] ファイル削除成功:", filePath);
+                        console.log("🚀 [Main] レンダラーへ通知を送ります...");
+
+                        event.sender.send('file-deleted', filePath);
+
                     } catch (err) {
+                        console.error("❌ [Main] 削除エラー:", err); // エラーログも追加
                         dialog.showErrorBox('削除エラー', err.message);
                     }
                 }
@@ -174,12 +179,12 @@ ipcMain.handle('run-code', async (event, language, code) => {
     return new Promise((resolve) => {
         let command;
         let fileExt;
-        
+
         if (language === 'javascript' || language === 'js') {
             command = 'node';
             fileExt = 'js';
         } else if (language === 'python' || language === 'py') {
-            command = 'python'; 
+            command = 'python';
             fileExt = 'py';
         } else {
             return resolve({ exitCode: 1, output: "実行未対応の言語です" });
@@ -189,7 +194,7 @@ ipcMain.handle('run-code', async (event, language, code) => {
         fs.writeFileSync(tempPath, code);
 
         exec(`${command} "${tempPath}"`, (error, stdout, stderr) => {
-            fs.unlink(tempPath, () => {});
+            fs.unlink(tempPath, () => { });
             if (error) {
                 resolve({ exitCode: 1, output: stderr || error.message });
             } else {

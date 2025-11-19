@@ -15,6 +15,9 @@ window.electronAPI = {
 
     // ★追加: コンテキストメニュー呼び出し
     showFileContextMenu: (path, isDir) => ipcRenderer.send('show-file-context-menu', path, isDir),
+    onFileDeleted: (callback) => ipcRenderer.on('file-deleted', (_event, filePath) => callback(filePath)),
+    // (以下、既存のイベントリスナー)
+    onRefreshFileTree: (callback) => ipcRenderer.on('refresh-file-tree', (_event, val) => callback(val)),
 
     // イベント受信
     onRefreshFileTree: (callback) => ipcRenderer.on('refresh-file-tree', (_event, val) => callback(val)),

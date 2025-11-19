@@ -1,15 +1,12 @@
-/* renderer.js (安定版エディタ + ファイル管理機能統合) */
+/* renderer.js (ファイル管理機能・完全版) */
 
-// CommonJS形式で統一（重要）
 const { EditorState } = require("@codemirror/state");
 const { EditorView, keymap, highlightActiveLine, lineNumbers } = require("@codemirror/view");
 const { defaultKeymap, history, historyKeymap, undo, redo } = require("@codemirror/commands");
 const { markdown, markdownLanguage } = require("@codemirror/lang-markdown");
 const { syntaxHighlighting, defaultHighlightStyle, LanguageDescription } = require("@codemirror/language");
 
-// 基本のJavaScriptだけ読み込む
 const { javascript } = require("@codemirror/lang-javascript");
-
 const { livePreviewPlugin } = require("./livePreviewPlugin.js");
 
 // --- グローバル変数 ---
@@ -18,32 +15,38 @@ let currentFilePath = null;
 let currentExplorerPath = '';
 let rootLibraryPath = '';
 let sortAsc = true;
-let saveStatusTimeout = null;
 let fileTreeElement = null;
 
-// --- 言語の遅延読み込み設定 (安定版) ---
+// --- 言語の遅延読み込み設定 ---
 const codeLanguages = (info) => {
     const lang = String(info).trim().toLowerCase();
     if (!lang) return null;
     try {
         let support = null;
         switch (lang) {
-            case "js": case "javascript": case "ts":
+            case "js": case "javascript": case "ts": case "typescript": case "jsx": case "tsx":
                 support = javascript(); break;
-            case "html":
+            case "html": case "htm":
                 support = require("@codemirror/lang-html").html(); break;
-            case "css":
+            case "css": case "scss": case "less":
                 support = require("@codemirror/lang-css").css(); break;
             case "py": case "python":
                 support = require("@codemirror/lang-python").python(); break;
-            case "c": case "cpp": case "c++":
+            case "c": case "cpp": case "c++": case "h": case "hpp":
                 support = require("@codemirror/lang-cpp").cpp(); break;
             case "json":
                 support = require("@codemirror/lang-json").json(); break;
             case "java":
                 support = require("@codemirror/lang-java").java(); break;
-            default:
-                return null;
+            case "rs": case "rust":
+                support = require("@codemirror/lang-rust").rust(); break;
+            case "php":
+                support = require("@codemirror/lang-php").php(); break;
+            case "go":
+                support = require("@codemirror/lang-go").go(); break;
+            case "md": case "markdown":
+                support = require("@codemirror/lang-markdown").markdown(); break;
+            default: return null;
         }
         if (support) {
             return LanguageDescription.of({ name: lang, support: support });
@@ -61,8 +64,6 @@ const startDoc = `# ようこそ LiveMarkへ
 `;
 
 function initEditor() {
-    // IPCレンダラー (preload経由ではなく直接使う場合用、今回はpreload推奨だが互換性のため)
-    // URL取得機能などは window.ipcRenderer を使用
     const urlRegex = /^(https?:\/\/[^\s]+)$/i;
 
     const state = EditorState.create({
@@ -79,7 +80,7 @@ function initEditor() {
             EditorView.lineWrapping,
             highlightActiveLine(),
             lineNumbers(),
-
+            
             // URL自動リンク化
             EditorState.transactionFilter.of(tr => {
                 if (!tr.isUserEvent("input") || !tr.docChanged) return tr;
@@ -95,9 +96,8 @@ function initEditor() {
                     }
                 });
                 if (changes.length === 0) return tr;
-                // preload経由で送信
                 for (const req of fetchRequests) {
-                    if (window.ipcRenderer) window.ipcRenderer.send('fetch-url-title', req.url, req.from, req.to);
+                    if(window.ipcRenderer) window.ipcRenderer.send('fetch-url-title', req.url, req.from, req.to);
                 }
                 return { changes: changes, selection: tr.selection };
             })
@@ -108,9 +108,8 @@ function initEditor() {
         state: state,
         parent: document.getElementById("editor"),
     });
-
-    // URLタイトル受信
-    if (window.ipcRenderer) {
+    
+    if(window.ipcRenderer) {
         window.ipcRenderer.on('url-title-fetched', (event, title, url, from, to) => {
             if (globalEditorView) {
                 const currentLinkText = globalEditorView.state.doc.sliceString(from, to);
@@ -122,61 +121,8 @@ function initEditor() {
     }
 }
 
-function enableRename(filePath) {
-    // 該当するリストアイテムを探す
-    // (ファイルパスに含まれる特殊文字をエスケープして検索)
-    const li = Array.from(document.querySelectorAll('#file-tree li')).find(el => el.title === filePath);
-    if (!li) return;
 
-    const originalHTML = li.innerHTML;
-    const originalName = pathBasename(filePath);
-
-    // 既存の中身を消してinputを表示
-    li.innerHTML = '';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = originalName;
-    input.className = 'rename-input';
-
-    // 保存処理
-    const saveRename = async () => {
-        const newName = input.value.trim();
-        if (newName && newName !== originalName) {
-            // パスの書き換え (Windows/Mac対応)
-            const separator = filePath.includes('\\') ? '\\' : '/';
-            const dirPath = filePath.substring(0, filePath.lastIndexOf(separator));
-            const newPath = dirPath + separator + newName;
-
-            try {
-                const result = await window.electronAPI.fileRename(filePath, newPath);
-                if (result.success) {
-                    // 現在開いているファイルならパス変数を更新
-                    if (currentFilePath === filePath) currentFilePath = newPath;
-                    renderFileTree(currentExplorerPath); // 更新
-                    return;
-                } else {
-                    alert(`リネーム失敗: ${result.error}`);
-                }
-            } catch (e) {
-                console.error(e);
-            }
-        }
-        // 変更なし、またはエラー時は元に戻す
-        li.innerHTML = originalHTML;
-    };
-
-    input.onblur = saveRename;
-    input.onkeydown = (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
-        if (e.key === 'Escape') { e.preventDefault(); li.innerHTML = originalHTML; }
-    };
-
-    li.appendChild(input);
-    input.focus();
-    input.select();
-}
-
-/* ---------------- ファイル管理ロジック (追加分) ---------------- */
+/* ---------------- ファイル管理ロジック ---------------- */
 
 // ファイルツリーの描画
 async function renderFileTree(directoryPath) {
@@ -190,7 +136,6 @@ async function renderFileTree(directoryPath) {
         let files = await window.electronAPI.readDirectory(targetPath);
         fileTreeElement.innerHTML = '';
 
-        // 親フォルダへ戻るボタン
         if (targetPath !== rootLibraryPath && targetPath.startsWith(rootLibraryPath)) {
             const separator = targetPath.includes('\\') ? '\\' : '/';
             let parentDir = targetPath.substring(0, targetPath.lastIndexOf(separator));
@@ -203,7 +148,6 @@ async function renderFileTree(directoryPath) {
             }
         }
 
-        // ソート
         files.sort((a, b) => {
             if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
             return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
@@ -220,82 +164,7 @@ async function renderFileTree(directoryPath) {
                 li.innerHTML = `<span class="li-icon">${file.isDirectory ? '📁' : '📄'}</span> ${file.name}`;
                 li.title = file.path;
 
-                if (file.isDirectory) {
-                    li.classList.add('folder');
-                    li.onclick = (e) => {
-                        if (e.target.tagName === 'INPUT') return;
-                        e.stopPropagation();
-                        renderFileTree(file.path);
-                    };
-                } else {
-                    li.classList.add('file');
-                    li.onclick = async (e) => {
-                        if (e.target.tagName === 'INPUT') return;
-                        e.stopPropagation();
-                        try {
-                            const result = await window.electronAPI.readFile(file.path);
-                            if (result) {
-                                currentFilePath = result.path;
-                                if (globalEditorView) {
-                                    globalEditorView.dispatch({
-                                        changes: { from: 0, to: globalEditorView.state.doc.length, insert: result.content }
-                                    });
-                                }
-                                document.getElementById("save-status").textContent = `Opened: ${file.name}`;
-                            }
-                        } catch (e) {
-                            console.error(e);
-                        }
-                    };
-                }
-                fileTreeElement.appendChild(li);
-            });
-        }
-    } catch (error) {
-        console.error("File tree render error:", error);
-    }
-}
-
-async function renderFileTree(directoryPath) {
-    if (!fileTreeElement) fileTreeElement = document.getElementById('file-tree');
-    if (!fileTreeElement) return;
-
-    const targetPath = directoryPath || rootLibraryPath;
-    currentExplorerPath = targetPath;
-
-    try {
-        let files = await window.electronAPI.readDirectory(targetPath);
-        fileTreeElement.innerHTML = '';
-
-        if (targetPath !== rootLibraryPath && targetPath.startsWith(rootLibraryPath)) {
-            const separator = targetPath.includes('\\') ? '\\' : '/';
-            let parentDir = targetPath.substring(0, targetPath.lastIndexOf(separator));
-            if (parentDir.length >= rootLibraryPath.length) {
-                const li = document.createElement('li');
-                li.innerHTML = `<span class="li-icon">↩️</span> ..`;
-                li.classList.add('folder', 'parent-folder');
-                li.onclick = () => renderFileTree(parentDir);
-                fileTreeElement.appendChild(li);
-            }
-        }
-
-        files.sort((a, b) => {
-            if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
-            return sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
-        });
-
-        if (files.length === 0) {
-            const li = document.createElement('li');
-            li.textContent = '(空)';
-            li.style.color = '#888';
-            fileTreeElement.appendChild(li);
-        } else {
-            files.forEach(file => {
-                const li = document.createElement('li');
-                li.innerHTML = `<span class="li-icon">${file.isDirectory ? '📁' : '📄'}</span> ${file.name}`;
-                li.title = file.path; // パスを保持（検索用）
-
-                // ★追加: 右クリックイベント (Context Menu)
+                // 右クリックイベント
                 li.addEventListener('contextmenu', (e) => {
                     e.preventDefault();
                     window.electronAPI.showFileContextMenu(file.path, file.isDirectory);
@@ -351,7 +220,6 @@ async function saveCurrentFile(isSaveAs = false) {
             if (newPath) {
                 currentFilePath = newPath;
                 showSaveStatus(`Saved as: ${pathBasename(newPath)}`, 'success');
-                // ファイルツリー更新（簡易的）
                 renderFileTree(currentExplorerPath);
             }
         }
@@ -373,7 +241,7 @@ function showSaveStatus(msg, type) {
     }
 }
 
-// 新規作成入力
+// 新規作成
 function showCreationInput(type) {
     const li = document.createElement('li');
     li.style.paddingLeft = '8px';
@@ -381,9 +249,9 @@ function showCreationInput(type) {
     input.type = 'text';
     input.className = 'rename-input';
     input.placeholder = type === 'file' ? "new.md" : "New Folder";
-
+    
     input.onblur = async () => {
-        let name = input.value;
+        let name = input.value.trim();
         if (name) {
             try {
                 if (type === 'file') {
@@ -400,18 +268,61 @@ function showCreationInput(type) {
         li.remove();
     };
     input.onkeydown = (e) => { if (e.key === 'Enter') input.blur(); };
-
     li.appendChild(input);
     fileTreeElement.prepend(li);
     input.focus();
 }
 
+// リネーム (名前変更)
+function enableRename(filePath) {
+    const li = Array.from(document.querySelectorAll('#file-tree li')).find(el => el.title === filePath);
+    if (!li) return;
 
+    const originalHTML = li.innerHTML;
+    const originalName = pathBasename(filePath);
+    
+    li.innerHTML = '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = originalName;
+    input.className = 'rename-input';
+    
+    const saveRename = async () => {
+        const newName = input.value.trim();
+        if (newName && newName !== originalName) {
+            const separator = filePath.includes('\\') ? '\\' : '/';
+            const dirPath = filePath.substring(0, filePath.lastIndexOf(separator));
+            const newPath = dirPath + separator + newName;
+            
+            try {
+                const result = await window.electronAPI.fileRename(filePath, newPath);
+                if (result.success) {
+                    if (currentFilePath === filePath) currentFilePath = newPath;
+                    renderFileTree(currentExplorerPath);
+                    return;
+                } else {
+                    alert(`リネーム失敗: ${result.error}`);
+                }
+            } catch (e) { console.error(e); }
+        }
+        li.innerHTML = originalHTML;
+    };
+
+    input.onblur = saveRename;
+    input.onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+        if (e.key === 'Escape') { e.preventDefault(); li.innerHTML = originalHTML; }
+    };
+
+    li.appendChild(input);
+    input.focus();
+    input.select();
+}
 
 // --- 初期化イベント ---
 document.addEventListener('DOMContentLoaded', async () => {
     initEditor();
-
+    
     // サイドバー制御
     const sidebar = document.getElementById('sidebar');
     const toggleBtn = document.getElementById('sidebar-toggle-btn');
@@ -431,8 +342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         sortAsc = !sortAsc;
         renderFileTree(currentExplorerPath);
     });
-
-    // ツールバー（Undo/Redo）
+    
     document.getElementById("toolbar-undo")?.addEventListener('click', () => {
         undo(globalEditorView); globalEditorView.focus();
     });
@@ -440,31 +350,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         redo(globalEditorView); globalEditorView.focus();
     });
 
-    // ライブラリパス取得と初期表示
-    try {
-        if (window.electronAPI) {
-            rootLibraryPath = await window.electronAPI.getLibraryPath();
-            currentExplorerPath = rootLibraryPath;
-            renderFileTree(rootLibraryPath);
-        }
-    } catch (e) {
-        console.error("Library path error:", e);
-    }
-
+    // --- メインプロセスからのイベント ---
     window.electronAPI.onRefreshFileTree(() => {
         renderFileTree(currentExplorerPath);
     });
-
+    
     window.electronAPI.onInitiateRename((filePath) => {
         enableRename(filePath);
     });
 
-    // ... (ライブラリパス取得などもそのまま) ...
+    // ファイル削除通知 -> エディタリセット処理
+    window.electronAPI.onFileDeleted((deletedPath) => {
+        renderFileTree(currentExplorerPath);
+
+        if (!currentFilePath || !deletedPath) return;
+
+        // パス正規化比較（Windowsバグ対策）
+        const normalizedCurrent = currentFilePath.replace(/\\/g, '/').toLowerCase();
+        const normalizedDeleted = deletedPath.replace(/\\/g, '/').toLowerCase();
+
+        if (normalizedCurrent === normalizedDeleted) {
+            if (globalEditorView) {
+                globalEditorView.dispatch({
+                    changes: { from: 0, to: globalEditorView.state.doc.length, insert: startDoc }
+                });
+            }
+            currentFilePath = null;
+            showSaveStatus('File deleted', 'info');
+        }
+    });
+
+    // ライブラリパス取得
     try {
         rootLibraryPath = await window.electronAPI.getLibraryPath();
         currentExplorerPath = rootLibraryPath;
         renderFileTree(rootLibraryPath);
     } catch (e) {
-        console.error(e);
+        console.error("Library path error:", e);
     }
 });
