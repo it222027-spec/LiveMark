@@ -217,3 +217,25 @@ ipcMain.on('fetch-url-title', async (event, url, from, to) => {
         event.reply('url-title-fetched', url, url, from, to);
     }
 });
+
+// 10. ウィンドウを強制フォーカス
+ipcMain.handle('window-focus', () => {
+    if (mainWindow) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus(); // これでOSレベルでアクティブにする
+    }
+});
+
+// 11. ネイティブの確認ダイアログを表示 (confirmの代わり)
+ipcMain.handle('show-confirm-dialog', async (event, message) => {
+    const result = await dialog.showMessageBox(mainWindow, {
+        type: 'question',
+        buttons: ['OK', 'キャンセル'],
+        defaultId: 0,
+        cancelId: 1,
+        title: '確認',
+        message: message,
+        detail: 'この操作は取り消せません。'
+    });
+    return result.response === 0; // OKならtrueを返す
+});

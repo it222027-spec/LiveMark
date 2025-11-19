@@ -314,3 +314,15 @@ div.cm-line:has(.cm-code-footer) {
 .cm-live-code-line .tok-operator {
     color: #24292e !important;
 }
+
+/* ドラッグ中の要素 */
+#file-tree li[draggable="true"] {
+    cursor: grab;
+}
+
+/* ドロップ先のフォルダがハイライトされるスタイル */
+#file-tree li.drag-over {
+    background-color: #b0d0ef !important; /* 薄い青 */
+    outline: 2px dashed #007acc;
+    color: #000;
+}
