@@ -85,13 +85,41 @@ input.rename-input {
 
 /* 保存ステータス */
 #save-status {
-    background-color: #007acc; color: white; font-size: 12px;
-    text-align: center; padding: 4px; transition: opacity 0.5s;
+    /* 色と文字の設定 */
+    background-color: #007acc;
+    color: white;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    
+    /* アニメーション設定 */
+    transition: all 0.3s ease-in-out;
+    
+    /* 配置設定 */
+    width: 100%;
+    flex-shrink: 0; /* 縮まないようにする */
 }
-.save-status-hidden { opacity: 0; height: 0; padding: 0 !important; }
-.save-status-visible { opacity: 1; height: auto; }
-.save-status-visible.success { background-color: #27ae60; }
-.save-status-visible.error { background-color: #c0392b; }
+
+/* 非表示の状態: 高さ0 */
+.save-status-hidden {
+    height: 0;
+    padding: 0;
+    opacity: 0;
+}
+
+/* 表示の状態: 高さあり */
+.save-status-visible {
+    height: auto;
+    padding: 6px 4px; /* 少し広めに */
+    opacity: 1;
+}
+
+/* 状態別の色 */
+.save-status-visible.success { background-color: #27ae60; } /* 緑 */
+.save-status-visible.error { background-color: #c0392b; }   /* 赤 */
+.save-status-visible.info { background-color: #007acc; }    /* 青 */
 
 
 /* --- 3. メインエリア & ツールバー --- */
