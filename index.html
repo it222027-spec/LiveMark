@@ -1,42 +1,58 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>CodeMirror Live Preview</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:;">
+    <title>LiveMark Editor</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div id="toolbar">
-        <button id="toolbar-undo" title="元に戻す (Ctrl+Z)">↩</button>
-        <button id="toolbar-redo" title="やり直し (Ctrl+Y)">↪</button>
-        <button id="toolbar-h2" title="H2見出し (Ctrl+2)">H2</button>
-        <button id="toolbar-h3" title="H3見出し (Ctrl+3)">H3</button>
-        <div class="toolbar-dropdown-container">
-            <button id="toolbar-hn" title="他の見出し">Hn</button>
-            <div class="toolbar-dropdown-menu">
-                <button id="toolbar-h1" title="H1見出し (Ctrl+1)">H1</button>
-                <button id="toolbar-h4" title="H4見出し (Ctrl+4)">H4</button>
-                <button id="toolbar-h5" title="H5見出し (Ctrl+5)">H5</button>
-                <button id="toolbar-h6" title="H6見出し (Ctrl+6)">H6</button>
+    <div id="app-wrapper">
+        
+        <div id="sidebar">
+            <div id="explorer-header">
+                <span style="font-weight:bold; color:#555;">EXPLORER</span>
+                <div id="explorer-actions">
+                    <button id="btn-new-file" title="新規ファイル">📄+</button>
+                    <button id="btn-new-folder" title="新規フォルダ">📁+</button>
+                    <button id="btn-sort-files" title="ソート">⇅</button>
+                </div>
+            </div>
+            <div id="save-status" class="save-status-hidden"></div>
+            
+            <ul id="file-tree"></ul>
+        </div>
+
+        <div id="main-content">
+            <div id="activity-bar">
+                <button id="sidebar-toggle-btn" title="サイドバー切替">❮</button>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+                <div id="toolbar">
+                    <button id="btn-save-file" title="上書き保存 (Ctrl+S)">💾</button>
+                    <span class="separator">|</span>
+                    
+                    <button id="toolbar-undo" title="元に戻す (Ctrl+Z)">↩</button>
+                    <button id="toolbar-redo" title="やり直し (Ctrl+Y)">↪</button>
+                    <span class="separator">|</span>
+                    
+                    <button id="toolbar-h2">H2</button>
+                    <button id="toolbar-h3">H3</button>
+                    <button id="toolbar-bold" style="font-weight:bold;">B</button>
+                    <button id="toolbar-italic" style="font-style:italic;">I</button>
+                    <button id="toolbar-strike" style="text-decoration: line-through;">S</button>
+                    <button id="toolbar-link">Link</button>
+                    <button id="toolbar-code">Code</button>
+                </div>
+
+                <div id="editor-container">
+                    <div id="editor"></div>
+                </div>
             </div>
         </div>
-        <button id="toolbar-bold" title="太字 (Ctrl+B)">**B**</button>
-        <button id="toolbar-italic" title="イタリック (Ctrl+I)">*I*</button>
-        <button id="toolbar-strike" title="打ち消し線">~~S~~</button>
-        <button id="toolbar-link" title="リンク (Ctrl+K)">[ ]( )</button>
-        <button id="toolbar-quote" title="引用 (Ctrl+Shift+Q)">"</button>
-        <button id="toolbar-code" title="インラインコード (Ctrl+E)">` `</button>
-        <button id="toolbar-code-block" title="コードブロック (Ctrl+Shift+C)">{ }</button>
-        <button id="toolbar-ul" title="箇条書き (Ctrl+Shift+U)">•</button>
-        <button id="toolbar-ol" title="番号付き (Ctrl+Shift+O)">1.</button>
-        <button id="toolbar-hr" title="水平線 (Ctrl+Shift+-)">—</button>
-    </div>
-
-    <div id="editor"></div>
-
+    </div> 
+    
     <script src="renderer.js"></script>
 </body>
-
 </html>
