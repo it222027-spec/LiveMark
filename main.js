@@ -1,6 +1,7 @@
 /* main.js (require対応版) */
 
-const { app, BrowserWindow, ipcMain, dialog, shell, net } = require('electron');
+// 1. Menu を追加でインポートします
+const { app, BrowserWindow, ipcMain, dialog, shell, net, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const process = require('process');
@@ -35,7 +36,48 @@ app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-/* --- 以下、ファイル管理用 IPCハンドラー (変更なし) --- */
+ipcMain.on('show-file-context-menu', (event, filePath, isDirectory) => {
+    const template = [
+        {
+            label: '名前変更 (Rename)',
+            click: () => {
+                // レンダラーに「名前変更モードにして」と合図を送る
+                event.sender.send('initiate-rename', filePath);
+            }
+        },
+        { type: 'separator' },
+        {
+            label: '削除 (Delete)',
+            click: async () => {
+                // 削除確認ダイアログ
+                const { response } = await dialog.showMessageBox(mainWindow, {
+                    type: 'warning',
+                    buttons: ['キャンセル', '削除'],
+                    defaultId: 0,
+                    title: '削除の確認',
+                    message: `"${path.basename(filePath)}" を削除しますか？`,
+                    detail: 'この操作は取り消せません。'
+                });
+
+                if (response === 1) { // 「削除」が押されたら
+                    try {
+                        if (isDirectory) {
+                            fs.rmSync(filePath, { recursive: true, force: true });
+                        } else {
+                            fs.unlinkSync(filePath);
+                        }
+                        // レンダラーに「ファイルツリーを更新して」と合図を送る
+                        event.sender.send('refresh-file-tree');
+                    } catch (err) {
+                        dialog.showErrorBox('削除エラー', err.message);
+                    }
+                }
+            }
+        }
+    ];
+    const menu = Menu.buildFromTemplate(template);
+    menu.popup(BrowserWindow.fromWebContents(event.sender));
+});
 
 // 1. ライブラリパス取得
 ipcMain.handle('get-library-path', async () => {

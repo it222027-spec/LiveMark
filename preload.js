@@ -1,9 +1,8 @@
 /* preload.js */
 const { ipcRenderer } = require('electron');
 
-// contextIsolation: false の環境では、直接 window に代入します
 window.electronAPI = {
-    // ファイル操作
+    // ... (既存の関数はそのまま) ...
     getLibraryPath: () => ipcRenderer.invoke('get-library-path'),
     readDirectory: (path) => ipcRenderer.invoke('read-directory', path),
     readFile: (path) => ipcRenderer.invoke('read-file', path),
@@ -12,9 +11,10 @@ window.electronAPI = {
     createFile: (folder, name) => ipcRenderer.invoke('create-file', folder, name),
     createFolder: (folder, name) => ipcRenderer.invoke('create-folder', folder, name),
     fileRename: (oldPath, newPath) => ipcRenderer.invoke('file-rename', oldPath, newPath),
-    
-    // コード実行
     runCode: (lang, code) => ipcRenderer.invoke('run-code', lang, code),
+
+    // ★追加: コンテキストメニュー呼び出し
+    showFileContextMenu: (path, isDir) => ipcRenderer.send('show-file-context-menu', path, isDir),
 
     // イベント受信
     onRefreshFileTree: (callback) => ipcRenderer.on('refresh-file-tree', (_event, val) => callback(val)),
