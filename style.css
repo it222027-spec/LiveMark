@@ -326,3 +326,73 @@ div.cm-line:has(.cm-code-footer) {
     outline: 2px dashed #007acc;
     color: #000;
 }
+
+/* コンテナ: 他のボタンと同じ高さ・配置にする */
+.toolbar-dropdown-container {
+    position: relative;
+    display: inline-flex; /* inline-block から変更 */
+    vertical-align: middle;
+    height: 28px; /* 他のボタンの高さ(padding込み)に合わせる */
+    margin: 0;
+}
+
+/* Hnボタン本体: ツールバーの共通ボタンスタイルを適用しつつ調整 */
+#toolbar-hn {
+    height: 100%; /* 親(28px)に合わせる */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px; /* 横幅を少し確保 */
+    font-size: 13px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color: #333;
+    cursor: pointer;
+    white-space: nowrap; /* 折り返し防止 */
+}
+#toolbar-hn:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+}
+
+/* プルダウンの中身（リスト） */
+.toolbar-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%; /* ボタンの真下 */
+    left: 0;
+    margin-top: 2px; /* 少し隙間を空ける */
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    z-index: 100;
+    min-width: 100%; /* 親ボタンと同じ幅以上にする */
+    padding: 4px 0;
+}
+
+/* ホバー時に表示 */
+.toolbar-dropdown-container:hover .toolbar-dropdown-menu {
+    display: block;
+}
+
+/* プルダウン内の各ボタン */
+.toolbar-dropdown-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 6px 12px;
+    margin: 0;
+    font-size: 13px;
+    color: #333;
+    height: auto; /* 高さは自動 */
+}
+
+.toolbar-dropdown-menu button:hover {
+    background-color: #f0f0f0;
+    border: none; /* 枠線は出さない */
+}
