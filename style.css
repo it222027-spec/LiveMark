@@ -1,53 +1,63 @@
 /* style.css */
 
-/* --- 1. 基本レイアウト (ライトモード) --- */
+/* =========================================
+   1. アプリケーション全体のレイアウト設定
+   ========================================= */
+
+/* ボディ全体の設定（ライトモードベース） */
 body {
     margin: 0;
     padding: 0;
-    font-family: "Segoe UI", sans-serif;
-    height: 100vh;
-    overflow: hidden;
-    background-color: #ffffff;
-    /* 白背景 */
-    color: #333;
-    /* 黒文字 */
+    font-family: "Segoe UI", sans-serif; /* Windows標準に近いフォント */
+    height: 100vh; /* 画面いっぱいに表示 */
+    overflow: hidden; /* アプリ全体のスクロールバーは出さない */
+    background-color: #ffffff; /* 白背景 */
+    color: #333; /* 黒文字 */
 }
 
+/* アプリのメインラッパー（左右分割の基準） */
 #app-wrapper {
-    display: flex;
+    display: flex; /* フレックスボックスで横並びにする */
     width: 100%;
     height: 100%;
 }
 
-/* --- 2. サイドバー (ファイルエクスプローラー) --- */
+
+/* =========================================
+   2. 左サイドバー (ファイルエクスプローラー)
+   ========================================= */
+
+/* サイドバーの外枠 */
 #sidebar {
     width: 250px;
-    background-color: #f3f3f3;
-    /* 薄いグレー */
-    border-right: 1px solid #e0e0e0;
+    background-color: #f3f3f3; /* 薄いグレー */
+    border-right: 1px solid #e0e0e0; /* 右側の境界線 */
     display: flex;
-    flex-direction: column;
-    transition: width 0.3s ease;
-    flex-shrink: 0;
+    flex-direction: column; /* 上下に要素を積む */
+    transition: width 0.3s ease; /* 開閉アニメーション */
+    flex-shrink: 0; /* 縮まないように固定 */
 }
 
+/* サイドバーが閉じている時の状態 */
 #sidebar.sidebar-hidden {
     width: 0;
     border-right: none;
     overflow: hidden;
 }
 
+/* EXPLORER ヘッダー部分 */
 #explorer-header {
     padding: 10px;
     background-color: #e8e8e8;
     border-bottom: 1px solid #ccc;
     display: flex;
-    justify-content: space-between;
+    justify-content: space-between; /* タイトルとボタンを左右に離す */
     align-items: center;
     font-size: 0.9em;
     color: #555;
 }
 
+/* ヘッダー内の操作ボタン (新規作成など) */
 #explorer-actions button {
     background: transparent;
     border: none;
@@ -57,58 +67,72 @@ body {
     padding: 2px 5px;
     border-radius: 3px;
 }
-
 #explorer-actions button:hover {
     background-color: #d4d4d4;
     color: #000;
 }
 
-/* ファイルツリー */
+/* --- ファイルツリー (リスト) --- */
 #file-tree {
     list-style: none;
     padding: 0;
     margin: 0;
-    overflow-y: auto;
-    flex: 1;
+    overflow-y: auto; /* 縦スクロールのみ許可 */
+    flex: 1; /* 残りの高さを全部使う */
 }
 
+/* リストアイテム (ファイル・フォルダ) */
 #file-tree li {
     padding: 4px 10px;
     cursor: pointer;
     color: #333;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: ellipsis; /* 長い名前は...で省略 */
     font-size: 14px;
     display: flex;
     align-items: center;
 }
 
 #file-tree li:hover {
-    background-color: #e0e0e0;
-    /* ホバー時 */
+    background-color: #e0e0e0; /* ホバー時の背景色 */
 }
 
+/* アイコン (📁, 📄) */
 #file-tree li .li-icon {
     margin-right: 6px;
     font-size: 1.1em;
 }
 
+/* フォルダの色 */
 #file-tree li.folder {
     color: #444;
     font-weight: 500;
 }
 
+/* ファイルの色 */
 #file-tree li.file {
     color: #222;
 }
 
+/* 親フォルダへ戻る (..) の色 */
 #file-tree li.parent-folder {
     color: #0066cc;
     font-style: italic;
 }
 
-/* リネーム入力欄 */
+/* ドラッグ＆ドロップ関連 */
+#file-tree li[draggable="true"] {
+    cursor: grab; /* 掴めるカーソル */
+}
+/* ドロップ先のフォルダハイライト */
+#file-tree li.drag-over {
+    background-color: #b0d0ef !important; /* 薄い青 */
+    outline: 2px dashed #007acc;
+    color: #000;
+}
+
+/* リネーム時の入力欄 */
 input.rename-input {
     width: 90%;
     padding: 2px;
@@ -118,9 +142,8 @@ input.rename-input {
     border: 1px solid #007acc;
 }
 
-/* 保存ステータス */
+/* --- 保存完了通知バー (ステータスバー) --- */
 #save-status {
-    /* 色と文字の設定 */
     background-color: #007acc;
     color: white;
     font-size: 12px;
@@ -128,69 +151,54 @@ input.rename-input {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-
-    /* アニメーション設定 */
-    transition: all 0.3s ease-in-out;
-
-    /* 配置設定 */
+    transition: all 0.3s ease-in-out; /* ふわっと表示 */
     width: 100%;
     flex-shrink: 0;
-    /* 縮まないようにする */
 }
 
-/* 非表示の状態: 高さ0 */
+/* 通知バー非表示 */
 .save-status-hidden {
     height: 0;
     padding: 0;
     opacity: 0;
 }
 
-/* 表示の状態: 高さあり */
+/* 通知バー表示 */
 .save-status-visible {
     height: auto;
     padding: 6px 4px;
-    /* 少し広めに */
     opacity: 1;
 }
 
-/* 状態別の色 */
-.save-status-visible.success {
-    background-color: #27ae60;
-}
-
-/* 緑 */
-.save-status-visible.error {
-    background-color: #c0392b;
-}
-
-/* 赤 */
-.save-status-visible.info {
-    background-color: #007acc;
-}
-
-/* 青 */
+/* 通知の色分け */
+.save-status-visible.success { background-color: #27ae60; } /* 成功: 緑 */
+.save-status-visible.error { background-color: #c0392b; }   /* エラー: 赤 */
+.save-status-visible.info { background-color: #007acc; }    /* 情報: 青 */
 
 
-/* --- 3. メインエリア & ツールバー --- */
+/* =========================================
+   3. メインエリア (ツールバー + エディタ)
+   ========================================= */
+
+/* メインコンテンツ全体（左の細いバー + 右のエディタ領域） */
 #main-content {
     flex: 1;
     display: flex;
-    flex-direction: row;
-    /* activity-bar と content-area は横並び */
+    flex-direction: row; /* 横並び */
     overflow: hidden;
 }
 
+/* 右側のコンテンツエリア（ツールバー + エディタ） */
 #content-area {
     flex: 1;
     display: flex;
-    flex-direction: column;
-    /* ★ここが重要！ */
+    flex-direction: column; /* ★ここが重要: 縦並びにする */
     overflow: hidden;
     width: 100%;
     background-color: #ffffff;
 }
 
-/* サイドバー開閉ボタンエリア (変更なし) */
+/* 左端のアクティビティバー（サイドバー開閉ボタン置き場） */
 #activity-bar {
     width: 24px;
     background-color: #f3f3f3;
@@ -201,19 +209,19 @@ input.rename-input {
     padding-top: 10px;
     cursor: pointer;
     flex-shrink: 0;
-    /* 縮まないように */
 }
 
-/* ツールバー */
+/* --- 上部ツールバー --- */
 #toolbar {
     padding: 6px 10px;
     background-color: #f9f9f9;
     border-bottom: 1px solid #ddd;
     display: flex;
-    gap: 6px;
+    gap: 6px; /* ボタン間の隙間 */
     align-items: center;
 }
 
+/* ツールバーのボタン共通スタイル */
 #toolbar button {
     border: 1px solid #ccc;
     background-color: #fff;
@@ -224,21 +232,21 @@ input.rename-input {
     font-size: 13px;
     min-width: 28px;
 }
-
 #toolbar button:hover {
     background-color: #f0f0f0;
     border-color: #999;
 }
 
+/* 区切り線 (|) */
 .separator {
     color: #ccc;
     margin: 0 4px;
 }
 
-/* エディタコンテナ */
+/* --- エディタコンテナ --- */
 #editor-container {
     flex: 1;
-    overflow: auto;
+    overflow: auto; /* 必要に応じてスクロール */
     background-color: #fff;
 }
 
@@ -248,319 +256,32 @@ input.rename-input {
     color: #333;
 }
 
-/* アクティブ行のハイライト (ライト用) */
-.cm-activeLine {
-    background-color: #f3f3f3;
-}
-
-.cm-gutters {
-    background-color: #f8f8f8;
-    color: #999;
-    border-right: 1px solid #eee;
-}
-
-.cm-activeLineGutter {
-    background-color: #e8e8e8;
-    color: #333;
-}
+/* 現在行のハイライト */
+.cm-activeLine { background-color: #f3f3f3; }
+.cm-gutters { background-color: #f8f8f8; color: #999; border-right: 1px solid #eee; }
+.cm-activeLineGutter { background-color: #e8e8e8; color: #333; }
 
 
-/* --- 4. CodeMirror ライブプレビュー装飾 (ライトモード) --- */
+/* =========================================
+   4. ツールバーのプルダウンメニュー (Hn, List)
+   ========================================= */
 
-/* 見出し */
-.cm-live-h1 {
-    font-size: 2em;
-    font-weight: bold;
-    color: #005cc5;
-    border-bottom: 1px solid #eee;
-    margin-top: 0.5em;
-    display: inline-block;
-    width: 100%;
-}
-
-.cm-live-h2 {
-    font-size: 1.5em;
-    font-weight: bold;
-    color: #005cc5;
-    border-bottom: 1px solid #eee;
-    margin-top: 0.5em;
-    display: inline-block;
-    width: 100%;
-}
-
-.cm-live-h3 {
-    font-size: 1.25em;
-    font-weight: bold;
-    color: #24292e;
-    margin-top: 0.5em;
-}
-
-/* 引用 */
-.cm-live-quote {
-    background-color: #f6f8fa;
-    border-left: 4px solid #dfe2e5;
-    padding-left: 10px;
-    color: #6a737d;
-}
-
-/* リスト */
-.cm-live-li {
-    position: relative;
-    padding-left: 1.5em;
-}
-
-.cm-live-li::before {
-    content: '•';
-    position: absolute;
-    left: 0.5em;
-    color: #333;
-}
-
-.cm-live-ol {
-    position: relative;
-    padding-left: 1.5em;
-}
-
-.cm-live-ol-marker {
-    font-weight: bold;
-    color: #005cc5;
-    margin-right: 0.5em;
-}
-
-/* インライン要素 */
-.cm-live-bold {
-    font-weight: bold;
-    color: #24292e;
-}
-
-.cm-live-em {
-    font-style: italic;
-}
-
-.cm-live-s {
-    text-decoration: line-through;
-    color: #6a737d;
-}
-
-.cm-live-code {
-    font-family: monospace;
-    background-color: #f0f0f0;
-    /* 薄いグレー */
-    padding: 0.1em 0.3em;
-    border-radius: 3px;
-    font-size: 0.9em;
-    color: #e01e5a;
-    /* インラインコードは少し赤系で見やすく */
-}
-
-.cm-live-link {
-    color: #0366d6;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.cm-live-link:hover {
-    text-decoration: underline;
-}
-
-.cm-hide-marker {
-    font-size: 0;
-    color: transparent;
-}
-
-
-/* --- 5. コードブロック (最強の隙間埋め・ライト版) --- */
-:root {
-    --cb-border-color: #d0d7de;
-    /* GitHub風の枠線色 */
-    --cb-header-bg: #eff1f3;
-    /* ヘッダー背景 */
-    --cb-body-bg: #f6f8fa;
-    /* ボディ背景 */
-    --cb-radius: 6px;
-}
-
-/* ヘッダー */
-.cm-code-header-container {
-    background-color: var(--cb-header-bg);
-    border: 1px solid var(--cb-border-color);
-    border-bottom: none;
-    border-radius: var(--cb-radius) var(--cb-radius) 0 0;
-    padding: 4px 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 1em 0 0 0;
-    font-family: sans-serif;
-    font-size: 12px;
-    line-height: 1.5;
-    box-shadow: 0 1px 0 var(--cb-header-bg);
-    /* 隙間埋め */
-    position: relative;
-    z-index: 5;
-}
-
-.cm-code-lang {
-    font-weight: bold;
-    color: #57606a;
-}
-
-.cm-code-copy-btn {
-    background: transparent;
-    border: 1px solid #d0d7de;
-    color: #24292f;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.8em;
-}
-
-.cm-code-copy-btn:hover {
-    background-color: #f3f4f6;
-}
-
-/* ボディ */
-.cm-live-code-line {
-    background-color: var(--cb-body-bg);
-    font-family: "SFMono-Regular", Consolas, monospace;
-    margin: 0;
-    position: relative;
-    z-index: 1;
-    color: #24292e;
-}
-
-.cm-live-code-line::before,
-.cm-live-code-line::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background-color: var(--cb-border-color);
-    z-index: 10;
-}
-
-.cm-live-code-line::before {
-    left: 0;
-}
-
-.cm-live-code-line::after {
-    right: 0;
-}
-
-/* フッター */
-.cm-code-footer {
-    height: 6px;
-    background-color: var(--cb-body-bg);
-    border: 1px solid var(--cb-border-color);
-    border-top: none;
-    border-radius: 0 0 var(--cb-radius) var(--cb-radius);
-    margin: 0 0 1em 0;
-    box-shadow: 0 -1px 0 var(--cb-body-bg);
-    /* 隙間埋め */
-    position: relative;
-    z-index: 5;
-}
-
-/* 隙間抹殺設定 (:has対応) */
-div.cm-line:has(.cm-code-header-container),
-div.cm-line:has(.cm-code-footer) {
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 0 !important;
-    font-size: 0 !important;
-    min-height: 0 !important;
-}
-
-/* 行番号 */
-.cm-code-line-number {
-    display: inline-block;
-    width: 3em;
-    text-align: right;
-    margin-right: 1em;
-    padding-right: 0.5em;
-    color: #bbb;
-    border-right: 1px solid transparent;
-}
-
-
-/* --- 6. シンタックスハイライト (ライトモード用カラー) --- */
-/* GitHub Light テーマ風 */
-
-/* キーワード -> 赤/ピンク系 */
-.cm-live-code-line .tok-keyword,
-.cm-live-code-line .tok-typeName {
-    color: #d73a49 !important;
-    font-weight: bold;
-}
-
-/* 関数名 -> 紫 */
-.cm-live-code-line .tok-definition,
-.cm-live-code-line .tok-function {
-    color: #6f42c1 !important;
-}
-
-/* 変数・プロパティ -> 青 */
-.cm-live-code-line .tok-variableName,
-.cm-live-code-line .tok-propertyName {
-    color: #005cc5 !important;
-}
-
-/* 文字列 -> 濃い青 */
-.cm-live-code-line .tok-string,
-.cm-live-code-line .tok-string2 {
-    color: #032f62 !important;
-}
-
-/* 数字 -> 青 */
-.cm-live-code-line .tok-number {
-    color: #005cc5 !important;
-}
-
-/* コメント -> グレー */
-.cm-live-code-line .tok-comment {
-    color: #6a737d !important;
-    font-style: italic;
-}
-
-/* 演算子など -> 黒 */
-.cm-live-code-line .tok-punctuation,
-.cm-live-code-line .tok-operator {
-    color: #24292e !important;
-}
-
-/* ドラッグ中の要素 */
-#file-tree li[draggable="true"] {
-    cursor: grab;
-}
-
-/* ドロップ先のフォルダがハイライトされるスタイル */
-#file-tree li.drag-over {
-    background-color: #b0d0ef !important;
-    /* 薄い青 */
-    outline: 2px dashed #007acc;
-    color: #000;
-}
-
-/* コンテナ: 他のボタンと同じ高さ・配置にする */
+/* プルダウンの親コンテナ（ボタンと同じサイズにする） */
 .toolbar-dropdown-container {
     position: relative;
     display: inline-flex;
-    /* inline-block から変更 */
     vertical-align: middle;
-    height: 28px;
-    /* 他のボタンの高さ(padding込み)に合わせる */
+    height: 28px; /* 他のボタンと高さを合わせる */
     margin: 0;
 }
 
-/* Hnボタン本体: ツールバーの共通ボタンスタイルを適用しつつ調整 */
+/* Hnボタン本体 */
 #toolbar-hn {
     height: 100%;
-    /* 親(28px)に合わせる */
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 6px;
-    /* 横幅を少し確保 */
     font-size: 13px;
     background-color: #fff;
     border: 1px solid #ccc;
@@ -568,30 +289,25 @@ div.cm-line:has(.cm-code-footer) {
     color: #333;
     cursor: pointer;
     white-space: nowrap;
-    /* 折り返し防止 */
 }
-
 #toolbar-hn:hover {
     background-color: #f0f0f0;
     border-color: #999;
 }
 
-/* プルダウンの中身（リスト） */
+/* プルダウンの中身（展開されるリスト） */
 .toolbar-dropdown-menu {
-    display: none;
+    display: none; /* 通常は非表示 */
     position: absolute;
-    top: 100%;
-    /* ボタンの真下 */
+    top: 100%; /* ボタンの真下に表示 */
     left: 0;
     margin-top: 2px;
-    /* 少し隙間を空ける */
     background-color: #ffffff;
     border: 1px solid #ccc;
     border-radius: 4px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     z-index: 100;
     min-width: 100%;
-    /* 親ボタンと同じ幅以上にする */
     padding: 4px 0;
 }
 
@@ -613,33 +329,29 @@ div.cm-line:has(.cm-code-footer) {
     font-size: 13px;
     color: #333;
     height: auto;
-    /* 高さは自動 */
 }
-
 .toolbar-dropdown-menu button:hover {
     background-color: #f0f0f0;
     border: none;
-    /* 枠線は出さない */
 }
 
-/* メインボタンのスタイル調整 */
+/* --- アイコン版プルダウン (リスト操作用) --- */
+
+/* アイコン付きメインボタンの調整 */
 .toolbar-icon-dropdown #toolbar-list-menu {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 4px;
-    font-size: 10px;
-    /* ▼のサイズ */
+    font-size: 10px; /* ▼のサイズ */
 }
-
 .toolbar-icon-dropdown #toolbar-list-menu svg {
     margin-right: 2px;
 }
 
-/* プルダウンメニューのコンテナ (横並びにする) */
+/* アイコンメニューのコンテナ（横並び用） */
 .toolbar-icon-menu {
     display: none;
-    /* 初期状態は非表示 */
     position: absolute;
     top: 100%;
     left: 0;
@@ -651,59 +363,49 @@ div.cm-line:has(.cm-code-footer) {
     z-index: 100;
     padding: 4px;
 
-    /* ★重要: 中身を横並びにする設定 */
+    /* ★横並び設定 */
     flex-direction: row;
-    /* 横方向に並べる */
     gap: 4px;
-    /* ボタン間の隙間 */
     min-width: auto;
-    /* 幅は中身に合わせる */
     white-space: nowrap;
-    /* 折り返し防止 */
 }
 
-/* ホバー時に表示 (flexで表示させる) */
+/* ホバー時にFlexで表示 */
 .toolbar-dropdown-container:hover .toolbar-icon-menu {
     display: flex;
 }
 
-/* プルダウン内のアイコンボタン */
+/* アイコンボタン */
 .toolbar-icon-menu button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    /* 正方形にする */
+    width: 32px; /* 正方形 */
     height: 32px;
     padding: 0;
     margin: 0;
     border: 1px solid transparent;
-    /* 透明な枠線 */
     border-radius: 4px;
     background: transparent;
     color: #333;
     cursor: pointer;
 }
-
 .toolbar-icon-menu button:hover {
     background-color: #f0f0f0;
     border-color: #ccc;
-    /* ホバー時に枠線を表示 */
 }
 
-/* .toolbar-icon-menu button svg {
-} */
 
-/* --- 右サイドバー --- */
+/* =========================================
+   5. 右サイドバー (アウトライン用・空)
+   ========================================= */
 #right-sidebar {
     width: 250px;
     background-color: #f3f3f3;
-    border-left: 1px solid #e0e0e0;
-    /* 左側に境界線 */
+    border-left: 1px solid #e0e0e0; /* 左側に境界線 */
     display: flex;
     flex-direction: column;
     transition: width 0.3s ease, padding 0.3s ease;
-    /* アニメーション */
     flex-shrink: 0;
     overflow: hidden;
 }
@@ -722,7 +424,6 @@ div.cm-line:has(.cm-code-footer) {
     font-weight: bold;
     color: #555;
     height: 28px;
-    /* ツールバーや左ヘッダーと高さを合わせる */
     display: flex;
     align-items: center;
     white-space: nowrap;
@@ -732,3 +433,129 @@ div.cm-line:has(.cm-code-footer) {
     flex: 1;
     overflow-y: auto;
 }
+
+
+/* =========================================
+   6. ライブプレビュー (Markdown装飾)
+   ========================================= */
+
+/* 見出し装飾 */
+.cm-live-h1 { font-size: 2em; font-weight: bold; color: #005cc5; border-bottom: 1px solid #eee; margin-top: 0.5em; display: inline-block; width: 100%; }
+.cm-live-h2 { font-size: 1.5em; font-weight: bold; color: #005cc5; border-bottom: 1px solid #eee; margin-top: 0.5em; display: inline-block; width: 100%; }
+.cm-live-h3 { font-size: 1.25em; font-weight: bold; color: #24292e; margin-top: 0.5em; }
+
+/* 引用 */
+.cm-live-quote { background-color: #f6f8fa; border-left: 4px solid #dfe2e5; padding-left: 10px; color: #6a737d; }
+
+/* リスト */
+.cm-live-li { position: relative; padding-left: 1.5em; }
+.cm-live-li::before { content: '•'; position: absolute; left: 0.5em; color: #333; }
+.cm-live-ol { position: relative; padding-left: 1.5em; }
+.cm-live-ol-marker { font-weight: bold; color: #005cc5; margin-right: 0.5em; }
+
+/* インライン要素 */
+.cm-live-bold { font-weight: bold; color: #24292e; }
+.cm-live-em { font-style: italic; }
+.cm-live-s { text-decoration: line-through; color: #6a737d; }
+.cm-live-code { font-family: monospace; background-color: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; color: #e01e5a; }
+.cm-live-link { color: #0366d6; text-decoration: none; cursor: pointer; }
+.cm-live-link:hover { text-decoration: underline; }
+.cm-hide-marker { font-size: 0; color: transparent; }
+
+
+/* =========================================
+   7. コードブロック (デザイン & 隙間埋め)
+   ========================================= */
+:root {
+    --cb-border-color: #d0d7de;
+    --cb-header-bg: #eff1f3;
+    --cb-body-bg: #f6f8fa;
+    --cb-radius: 6px;
+}
+
+/* ヘッダー */
+.cm-code-header-container {
+    background-color: var(--cb-header-bg);
+    border: 1px solid var(--cb-border-color);
+    border-bottom: none;
+    border-radius: var(--cb-radius) var(--cb-radius) 0 0;
+    padding: 4px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 1em 0 0 0;
+    font-family: sans-serif; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 1px 0 var(--cb-header-bg); /* 隙間埋め */
+    position: relative; z-index: 5;
+}
+.cm-code-lang { font-weight: bold; color: #57606a; }
+.cm-code-copy-btn {
+    background: transparent; border: 1px solid #d0d7de; color: #24292f;
+    border-radius: 4px; cursor: pointer; font-size: 0.8em;
+}
+.cm-code-copy-btn:hover { background-color: #f3f4f6; }
+
+/* ボディ */
+.cm-live-code-line {
+    background-color: var(--cb-body-bg);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    margin: 0; position: relative; z-index: 1; color: #24292e;
+}
+.cm-live-code-line::before, .cm-live-code-line::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
+    background-color: var(--cb-border-color); z-index: 10;
+}
+.cm-live-code-line::before { left: 0; }
+.cm-live-code-line::after { right: 0; }
+
+/* フッター */
+.cm-code-footer {
+    height: 6px; background-color: var(--cb-body-bg);
+    border: 1px solid var(--cb-border-color); border-top: none;
+    border-radius: 0 0 var(--cb-radius) var(--cb-radius);
+    margin: 0 0 1em 0;
+    box-shadow: 0 -1px 0 var(--cb-body-bg);
+    position: relative; z-index: 5;
+}
+
+/* 隙間抹殺設定 (:has対応) */
+div.cm-line:has(.cm-code-header-container),
+div.cm-line:has(.cm-code-footer) {
+    padding: 0 !important; margin: 0 !important;
+    line-height: 0 !important; font-size: 0 !important; min-height: 0 !important;
+}
+
+/* 行番号 */
+.cm-code-line-number {
+    display: inline-block; width: 3em; text-align: right; margin-right: 1em;
+    padding-right: 0.5em; color: #bbb; border-right: 1px solid transparent;
+}
+
+
+/* =========================================
+   8. シンタックスハイライト (色定義)
+   ========================================= */
+/* GitHub Light テーマ風 */
+.cm-live-code-line .tok-keyword, .cm-live-code-line .tok-typeName { color: #d73a49 !important; font-weight: bold; }
+.cm-live-code-line .tok-definition, .cm-live-code-line .tok-function { color: #6f42c1 !important; }
+.cm-live-code-line .tok-variableName, .cm-live-code-line .tok-propertyName { color: #005cc5 !important; }
+.cm-live-code-line .tok-string, .cm-live-code-line .tok-string2 { color: #032f62 !important; }
+.cm-live-code-line .tok-number { color: #005cc5 !important; }
+.cm-live-code-line .tok-comment { color: #6a737d !important; font-style: italic; }
+.cm-live-code-line .tok-punctuation, .cm-live-code-line .tok-operator { color: #24292e !important; }
+
+
+/* =========================================
+   9. 行番号のズレ修正
+   ========================================= */
+/* フォントと行高さを強制統一 */
+.cm-editor .cm-content, .cm-editor .cm-gutters {
+    font-family: "Segoe UI", "SFMono-Regular", Consolas, monospace;
+    line-height: 1.6 !important;
+}
+/* 行番号の位置調整 */
+.cm-lineNumbers .cm-gutterElement {
+    display: flex !important; align-items: flex-start !important; justify-content: flex-end !important;
+    padding-right: 8px !important; padding-top: 3px !important;
+    box-sizing: border-box; height: auto !important;
+}
+/* 本文のパディングリセット */
+.cm-line { padding: 0 !important; }
