@@ -7,8 +7,10 @@ body {
     font-family: "Segoe UI", sans-serif;
     height: 100vh;
     overflow: hidden;
-    background-color: #ffffff; /* 白背景 */
-    color: #333; /* 黒文字 */
+    background-color: #ffffff;
+    /* 白背景 */
+    color: #333;
+    /* 黒文字 */
 }
 
 #app-wrapper {
@@ -20,7 +22,8 @@ body {
 /* --- 2. サイドバー (ファイルエクスプローラー) --- */
 #sidebar {
     width: 250px;
-    background-color: #f3f3f3; /* 薄いグレー */
+    background-color: #f3f3f3;
+    /* 薄いグレー */
     border-right: 1px solid #e0e0e0;
     display: flex;
     flex-direction: column;
@@ -54,6 +57,7 @@ body {
     padding: 2px 5px;
     border-radius: 3px;
 }
+
 #explorer-actions button:hover {
     background-color: #d4d4d4;
     color: #000;
@@ -61,25 +65,56 @@ body {
 
 /* ファイルツリー */
 #file-tree {
-    list-style: none; padding: 0; margin: 0; overflow-y: auto; flex: 1;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    flex: 1;
 }
+
 #file-tree li {
-    padding: 4px 10px; cursor: pointer; color: #333;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: 14px; display: flex; align-items: center;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
 }
+
 #file-tree li:hover {
-    background-color: #e0e0e0; /* ホバー時 */
+    background-color: #e0e0e0;
+    /* ホバー時 */
 }
-#file-tree li .li-icon { margin-right: 6px; font-size: 1.1em; }
-#file-tree li.folder { color: #444; font-weight: 500; }
-#file-tree li.file { color: #222; }
-#file-tree li.parent-folder { color: #0066cc; font-style: italic; }
+
+#file-tree li .li-icon {
+    margin-right: 6px;
+    font-size: 1.1em;
+}
+
+#file-tree li.folder {
+    color: #444;
+    font-weight: 500;
+}
+
+#file-tree li.file {
+    color: #222;
+}
+
+#file-tree li.parent-folder {
+    color: #0066cc;
+    font-style: italic;
+}
 
 /* リネーム入力欄 */
 input.rename-input {
-    width: 90%; padding: 2px; font-size: 14px;
-    background-color: #fff; color: #333;
+    width: 90%;
+    padding: 2px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #333;
     border: 1px solid #007acc;
 }
 
@@ -93,13 +128,14 @@ input.rename-input {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    
+
     /* アニメーション設定 */
     transition: all 0.3s ease-in-out;
-    
+
     /* 配置設定 */
     width: 100%;
-    flex-shrink: 0; /* 縮まないようにする */
+    flex-shrink: 0;
+    /* 縮まないようにする */
 }
 
 /* 非表示の状態: 高さ0 */
@@ -112,31 +148,45 @@ input.rename-input {
 /* 表示の状態: 高さあり */
 .save-status-visible {
     height: auto;
-    padding: 6px 4px; /* 少し広めに */
+    padding: 6px 4px;
+    /* 少し広めに */
     opacity: 1;
 }
 
 /* 状態別の色 */
-.save-status-visible.success { background-color: #27ae60; } /* 緑 */
-.save-status-visible.error { background-color: #c0392b; }   /* 赤 */
-.save-status-visible.info { background-color: #007acc; }    /* 青 */
+.save-status-visible.success {
+    background-color: #27ae60;
+}
+
+/* 緑 */
+.save-status-visible.error {
+    background-color: #c0392b;
+}
+
+/* 赤 */
+.save-status-visible.info {
+    background-color: #007acc;
+}
+
+/* 青 */
 
 
 /* --- 3. メインエリア & ツールバー --- */
 #main-content {
-    flex: 1; 
-    display: flex; 
-    flex-direction: row; /* activity-bar と content-area は横並び */
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    /* activity-bar と content-area は横並び */
     overflow: hidden;
 }
 
-/* ★追加: 右側のエリア（ツールバー＋エディタ）の設定 */
 #content-area {
     flex: 1;
     display: flex;
-    flex-direction: column; /* ここを縦並びにする！ */
+    flex-direction: column;
+    /* ★ここが重要！ */
     overflow: hidden;
-    width: 100%; /* 幅いっぱいに */
+    width: 100%;
     background-color: #ffffff;
 }
 
@@ -145,9 +195,13 @@ input.rename-input {
     width: 24px;
     background-color: #f3f3f3;
     border-right: 1px solid #e0e0e0;
-    display: flex; align-items: flex-start; justify-content: center;
-    padding-top: 10px; cursor: pointer;
-    flex-shrink: 0; /* 縮まないように */
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    /* 縮まないように */
 }
 
 /* ツールバー */
@@ -155,35 +209,91 @@ input.rename-input {
     padding: 6px 10px;
     background-color: #f9f9f9;
     border-bottom: 1px solid #ddd;
-    display: flex; gap: 6px; align-items: center;
+    display: flex;
+    gap: 6px;
+    align-items: center;
 }
+
 #toolbar button {
-    border: 1px solid #ccc; background-color: #fff; color: #333;
-    border-radius: 4px; padding: 4px 8px; cursor: pointer;
-    font-size: 13px; min-width: 28px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    color: #333;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 13px;
+    min-width: 28px;
 }
-#toolbar button:hover { background-color: #f0f0f0; border-color: #999; }
-.separator { color: #ccc; margin: 0 4px; }
+
+#toolbar button:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+}
+
+.separator {
+    color: #ccc;
+    margin: 0 4px;
+}
 
 /* エディタコンテナ */
 #editor-container {
-    flex: 1; overflow: auto; background-color: #fff;
+    flex: 1;
+    overflow: auto;
+    background-color: #fff;
 }
+
 .cm-editor {
-    height: 100%; font-size: 16px; color: #333;
+    height: 100%;
+    font-size: 16px;
+    color: #333;
 }
+
 /* アクティブ行のハイライト (ライト用) */
-.cm-activeLine { background-color: #f3f3f3; }
-.cm-gutters { background-color: #f8f8f8; color: #999; border-right: 1px solid #eee; }
-.cm-activeLineGutter { background-color: #e8e8e8; color: #333; }
+.cm-activeLine {
+    background-color: #f3f3f3;
+}
+
+.cm-gutters {
+    background-color: #f8f8f8;
+    color: #999;
+    border-right: 1px solid #eee;
+}
+
+.cm-activeLineGutter {
+    background-color: #e8e8e8;
+    color: #333;
+}
 
 
 /* --- 4. CodeMirror ライブプレビュー装飾 (ライトモード) --- */
 
 /* 見出し */
-.cm-live-h1 { font-size: 2em; font-weight: bold; color: #005cc5; border-bottom: 1px solid #eee; margin-top: 0.5em; display:inline-block; width:100%; }
-.cm-live-h2 { font-size: 1.5em; font-weight: bold; color: #005cc5; border-bottom: 1px solid #eee; margin-top: 0.5em; display:inline-block; width:100%; }
-.cm-live-h3 { font-size: 1.25em; font-weight: bold; color: #24292e; margin-top: 0.5em; }
+.cm-live-h1 {
+    font-size: 2em;
+    font-weight: bold;
+    color: #005cc5;
+    border-bottom: 1px solid #eee;
+    margin-top: 0.5em;
+    display: inline-block;
+    width: 100%;
+}
+
+.cm-live-h2 {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #005cc5;
+    border-bottom: 1px solid #eee;
+    margin-top: 0.5em;
+    display: inline-block;
+    width: 100%;
+}
+
+.cm-live-h3 {
+    font-size: 1.25em;
+    font-weight: bold;
+    color: #24292e;
+    margin-top: 0.5em;
+}
 
 /* 引用 */
 .cm-live-quote {
@@ -194,33 +304,79 @@ input.rename-input {
 }
 
 /* リスト */
-.cm-live-li { position: relative; padding-left: 1.5em; }
-.cm-live-li::before { content: '•'; position: absolute; left: 0.5em; color: #333; }
-.cm-live-ol { position: relative; padding-left: 1.5em; }
-.cm-live-ol-marker { font-weight: bold; color: #005cc5; margin-right: 0.5em; }
+.cm-live-li {
+    position: relative;
+    padding-left: 1.5em;
+}
+
+.cm-live-li::before {
+    content: '•';
+    position: absolute;
+    left: 0.5em;
+    color: #333;
+}
+
+.cm-live-ol {
+    position: relative;
+    padding-left: 1.5em;
+}
+
+.cm-live-ol-marker {
+    font-weight: bold;
+    color: #005cc5;
+    margin-right: 0.5em;
+}
 
 /* インライン要素 */
-.cm-live-bold { font-weight: bold; color: #24292e; }
-.cm-live-em { font-style: italic; }
-.cm-live-s { text-decoration: line-through; color: #6a737d; }
+.cm-live-bold {
+    font-weight: bold;
+    color: #24292e;
+}
+
+.cm-live-em {
+    font-style: italic;
+}
+
+.cm-live-s {
+    text-decoration: line-through;
+    color: #6a737d;
+}
+
 .cm-live-code {
     font-family: monospace;
-    background-color: #f0f0f0; /* 薄いグレー */
+    background-color: #f0f0f0;
+    /* 薄いグレー */
     padding: 0.1em 0.3em;
     border-radius: 3px;
     font-size: 0.9em;
-    color: #e01e5a; /* インラインコードは少し赤系で見やすく */
+    color: #e01e5a;
+    /* インラインコードは少し赤系で見やすく */
 }
-.cm-live-link { color: #0366d6; text-decoration: none; cursor: pointer; }
-.cm-live-link:hover { text-decoration: underline; }
-.cm-hide-marker { font-size: 0; color: transparent; }
+
+.cm-live-link {
+    color: #0366d6;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cm-live-link:hover {
+    text-decoration: underline;
+}
+
+.cm-hide-marker {
+    font-size: 0;
+    color: transparent;
+}
 
 
 /* --- 5. コードブロック (最強の隙間埋め・ライト版) --- */
 :root {
-    --cb-border-color: #d0d7de;  /* GitHub風の枠線色 */
-    --cb-header-bg: #eff1f3;     /* ヘッダー背景 */
-    --cb-body-bg: #f6f8fa;       /* ボディ背景 */
+    --cb-border-color: #d0d7de;
+    /* GitHub風の枠線色 */
+    --cb-header-bg: #eff1f3;
+    /* ヘッダー背景 */
+    --cb-body-bg: #f6f8fa;
+    /* ボディ背景 */
     --cb-radius: 6px;
 }
 
@@ -231,53 +387,99 @@ input.rename-input {
     border-bottom: none;
     border-radius: var(--cb-radius) var(--cb-radius) 0 0;
     padding: 4px 8px;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin: 1em 0 0 0;
-    font-family: sans-serif; font-size: 12px; line-height: 1.5;
-    box-shadow: 0 1px 0 var(--cb-header-bg); /* 隙間埋め */
-    position: relative; z-index: 5;
+    font-family: sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 1px 0 var(--cb-header-bg);
+    /* 隙間埋め */
+    position: relative;
+    z-index: 5;
 }
-.cm-code-lang { font-weight: bold; color: #57606a; }
+
+.cm-code-lang {
+    font-weight: bold;
+    color: #57606a;
+}
+
 .cm-code-copy-btn {
-    background: transparent; border: 1px solid #d0d7de; color: #24292f;
-    border-radius: 4px; cursor: pointer; font-size: 0.8em;
+    background: transparent;
+    border: 1px solid #d0d7de;
+    color: #24292f;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
 }
-.cm-code-copy-btn:hover { background-color: #f3f4f6; }
+
+.cm-code-copy-btn:hover {
+    background-color: #f3f4f6;
+}
 
 /* ボディ */
 .cm-live-code-line {
     background-color: var(--cb-body-bg);
     font-family: "SFMono-Regular", Consolas, monospace;
-    margin: 0; position: relative; z-index: 1; color: #24292e;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    color: #24292e;
 }
-.cm-live-code-line::before, .cm-live-code-line::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
-    background-color: var(--cb-border-color); z-index: 10;
+
+.cm-live-code-line::before,
+.cm-live-code-line::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--cb-border-color);
+    z-index: 10;
 }
-.cm-live-code-line::before { left: 0; }
-.cm-live-code-line::after { right: 0; }
+
+.cm-live-code-line::before {
+    left: 0;
+}
+
+.cm-live-code-line::after {
+    right: 0;
+}
 
 /* フッター */
 .cm-code-footer {
-    height: 6px; background-color: var(--cb-body-bg);
-    border: 1px solid var(--cb-border-color); border-top: none;
+    height: 6px;
+    background-color: var(--cb-body-bg);
+    border: 1px solid var(--cb-border-color);
+    border-top: none;
     border-radius: 0 0 var(--cb-radius) var(--cb-radius);
     margin: 0 0 1em 0;
-    box-shadow: 0 -1px 0 var(--cb-body-bg); /* 隙間埋め */
-    position: relative; z-index: 5;
+    box-shadow: 0 -1px 0 var(--cb-body-bg);
+    /* 隙間埋め */
+    position: relative;
+    z-index: 5;
 }
 
 /* 隙間抹殺設定 (:has対応) */
 div.cm-line:has(.cm-code-header-container),
 div.cm-line:has(.cm-code-footer) {
-    padding: 0 !important; margin: 0 !important;
-    line-height: 0 !important; font-size: 0 !important; min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 0 !important;
+    font-size: 0 !important;
+    min-height: 0 !important;
 }
 
 /* 行番号 */
 .cm-code-line-number {
-    display: inline-block; width: 3em; text-align: right; margin-right: 1em;
-    padding-right: 0.5em; color: #bbb; border-right: 1px solid transparent;
+    display: inline-block;
+    width: 3em;
+    text-align: right;
+    margin-right: 1em;
+    padding-right: 0.5em;
+    color: #bbb;
+    border-right: 1px solid transparent;
 }
 
 
@@ -287,7 +489,8 @@ div.cm-line:has(.cm-code-footer) {
 /* キーワード -> 赤/ピンク系 */
 .cm-live-code-line .tok-keyword,
 .cm-live-code-line .tok-typeName {
-    color: #d73a49 !important; font-weight: bold;
+    color: #d73a49 !important;
+    font-weight: bold;
 }
 
 /* 関数名 -> 紫 */
@@ -297,7 +500,7 @@ div.cm-line:has(.cm-code-footer) {
 }
 
 /* 変数・プロパティ -> 青 */
-.cm-live-code-line .tok-variableName, 
+.cm-live-code-line .tok-variableName,
 .cm-live-code-line .tok-propertyName {
     color: #005cc5 !important;
 }
@@ -315,7 +518,8 @@ div.cm-line:has(.cm-code-footer) {
 
 /* コメント -> グレー */
 .cm-live-code-line .tok-comment {
-    color: #6a737d !important; font-style: italic;
+    color: #6a737d !important;
+    font-style: italic;
 }
 
 /* 演算子など -> 黒 */
@@ -331,7 +535,8 @@ div.cm-line:has(.cm-code-footer) {
 
 /* ドロップ先のフォルダがハイライトされるスタイル */
 #file-tree li.drag-over {
-    background-color: #b0d0ef !important; /* 薄い青 */
+    background-color: #b0d0ef !important;
+    /* 薄い青 */
     outline: 2px dashed #007acc;
     color: #000;
 }
@@ -339,27 +544,33 @@ div.cm-line:has(.cm-code-footer) {
 /* コンテナ: 他のボタンと同じ高さ・配置にする */
 .toolbar-dropdown-container {
     position: relative;
-    display: inline-flex; /* inline-block から変更 */
+    display: inline-flex;
+    /* inline-block から変更 */
     vertical-align: middle;
-    height: 28px; /* 他のボタンの高さ(padding込み)に合わせる */
+    height: 28px;
+    /* 他のボタンの高さ(padding込み)に合わせる */
     margin: 0;
 }
 
 /* Hnボタン本体: ツールバーの共通ボタンスタイルを適用しつつ調整 */
 #toolbar-hn {
-    height: 100%; /* 親(28px)に合わせる */
+    height: 100%;
+    /* 親(28px)に合わせる */
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 6px; /* 横幅を少し確保 */
+    padding: 0 6px;
+    /* 横幅を少し確保 */
     font-size: 13px;
     background-color: #fff;
     border: 1px solid #ccc;
     border-radius: 4px;
     color: #333;
     cursor: pointer;
-    white-space: nowrap; /* 折り返し防止 */
+    white-space: nowrap;
+    /* 折り返し防止 */
 }
+
 #toolbar-hn:hover {
     background-color: #f0f0f0;
     border-color: #999;
@@ -369,15 +580,18 @@ div.cm-line:has(.cm-code-footer) {
 .toolbar-dropdown-menu {
     display: none;
     position: absolute;
-    top: 100%; /* ボタンの真下 */
+    top: 100%;
+    /* ボタンの真下 */
     left: 0;
-    margin-top: 2px; /* 少し隙間を空ける */
+    margin-top: 2px;
+    /* 少し隙間を空ける */
     background-color: #ffffff;
     border: 1px solid #ccc;
     border-radius: 4px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     z-index: 100;
-    min-width: 100%; /* 親ボタンと同じ幅以上にする */
+    min-width: 100%;
+    /* 親ボタンと同じ幅以上にする */
     padding: 4px 0;
 }
 
@@ -398,12 +612,14 @@ div.cm-line:has(.cm-code-footer) {
     margin: 0;
     font-size: 13px;
     color: #333;
-    height: auto; /* 高さは自動 */
+    height: auto;
+    /* 高さは自動 */
 }
 
 .toolbar-dropdown-menu button:hover {
     background-color: #f0f0f0;
-    border: none; /* 枠線は出さない */
+    border: none;
+    /* 枠線は出さない */
 }
 
 /* メインボタンのスタイル調整 */
@@ -412,15 +628,18 @@ div.cm-line:has(.cm-code-footer) {
     align-items: center;
     justify-content: center;
     padding: 0 4px;
-    font-size: 10px; /* ▼のサイズ */
+    font-size: 10px;
+    /* ▼のサイズ */
 }
+
 .toolbar-icon-dropdown #toolbar-list-menu svg {
     margin-right: 2px;
 }
 
 /* プルダウンメニューのコンテナ (横並びにする) */
 .toolbar-icon-menu {
-    display: none; /* 初期状態は非表示 */
+    display: none;
+    /* 初期状態は非表示 */
     position: absolute;
     top: 100%;
     left: 0;
@@ -428,20 +647,24 @@ div.cm-line:has(.cm-code-footer) {
     background-color: #ffffff;
     border: 1px solid #ccc;
     border-radius: 4px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     z-index: 100;
     padding: 4px;
-    
+
     /* ★重要: 中身を横並びにする設定 */
-    flex-direction: row; /* 横方向に並べる */
-    gap: 4px; /* ボタン間の隙間 */
-    min-width: auto; /* 幅は中身に合わせる */
-    white-space: nowrap; /* 折り返し防止 */
+    flex-direction: row;
+    /* 横方向に並べる */
+    gap: 4px;
+    /* ボタン間の隙間 */
+    min-width: auto;
+    /* 幅は中身に合わせる */
+    white-space: nowrap;
+    /* 折り返し防止 */
 }
 
 /* ホバー時に表示 (flexで表示させる) */
 .toolbar-dropdown-container:hover .toolbar-icon-menu {
-    display: flex; 
+    display: flex;
 }
 
 /* プルダウン内のアイコンボタン */
@@ -449,11 +672,13 @@ div.cm-line:has(.cm-code-footer) {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px; /* 正方形にする */
+    width: 32px;
+    /* 正方形にする */
     height: 32px;
     padding: 0;
     margin: 0;
-    border: 1px solid transparent; /* 透明な枠線 */
+    border: 1px solid transparent;
+    /* 透明な枠線 */
     border-radius: 4px;
     background: transparent;
     color: #333;
@@ -462,8 +687,48 @@ div.cm-line:has(.cm-code-footer) {
 
 .toolbar-icon-menu button:hover {
     background-color: #f0f0f0;
-    border-color: #ccc; /* ホバー時に枠線を表示 */
+    border-color: #ccc;
+    /* ホバー時に枠線を表示 */
 }
 
 /* .toolbar-icon-menu button svg {
 } */
+
+/* --- 右サイドバー --- */
+#right-sidebar {
+    width: 250px;
+    background-color: #f3f3f3;
+    border-left: 1px solid #e0e0e0;
+    /* 左側に境界線 */
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease, padding 0.3s ease;
+    /* アニメーション */
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* 閉じた状態 */
+#right-sidebar.sidebar-hidden {
+    width: 0;
+    border-left: none;
+}
+
+#right-sidebar-header {
+    padding: 10px;
+    background-color: #e8e8e8;
+    border-bottom: 1px solid #ccc;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #555;
+    height: 28px;
+    /* ツールバーや左ヘッダーと高さを合わせる */
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+#right-sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+}

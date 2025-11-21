@@ -595,6 +595,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
+    // 右サイドバー制御
+    const rightSidebar = document.getElementById('right-sidebar');
+    const rightToggleBtn = document.getElementById('right-sidebar-toggle-btn');
+
+    if (rightToggleBtn && rightSidebar) {
+        rightToggleBtn.onclick = () => {
+            rightSidebar.classList.toggle('sidebar-hidden');
+            // ボタンの色を変えて状態をわかりやすくする（オプション）
+            if (rightSidebar.classList.contains('sidebar-hidden')) {
+                rightToggleBtn.style.backgroundColor = '';
+                rightToggleBtn.style.color = '';
+            } else {
+                rightToggleBtn.style.backgroundColor = '#e0e0e0';
+                rightToggleBtn.style.color = '#000';
+            }
+        };
+    }
+
     document.getElementById('btn-new-file')?.addEventListener('click', () => showCreationInput('file'));
     document.getElementById('btn-new-folder')?.addEventListener('click', () => showCreationInput('folder'));
     document.getElementById('btn-save-file')?.addEventListener('click', () => saveCurrentFile(false));
@@ -621,7 +639,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById("toolbar-link")?.addEventListener('click', () => insertLink(globalEditorView));
     document.getElementById("toolbar-code")?.addEventListener('click', () => toggleMark(globalEditorView, "`"));
 
-document.getElementById("toolbar-ol")?.addEventListener('click', () => toggleList(globalEditorView, 'ol'));
+    document.getElementById("toolbar-ol")?.addEventListener('click', () => toggleList(globalEditorView, 'ol'));
     document.getElementById("toolbar-ul")?.addEventListener('click', () => toggleList(globalEditorView, 'ul'));
     document.getElementById("toolbar-indent-inc")?.addEventListener('click', () => modifyIndent(globalEditorView, 'increase'));
     document.getElementById("toolbar-indent-dec")?.addEventListener('click', () => modifyIndent(globalEditorView, 'decrease'));
