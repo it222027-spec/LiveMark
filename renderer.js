@@ -28,39 +28,39 @@ const codeLanguages = (info) => {
     try {
         let support = null;
         switch (lang) {
-            case "js": case "javascript": 
-            case "ts": case "typescript": 
+            case "js": case "javascript":
+            case "ts": case "typescript":
             case "jsx": case "tsx":
             case "node":
                 support = javascript(); break;
-            
+
             case "html": case "htm":
                 support = require("@codemirror/lang-html").html(); break;
-            
+
             case "css": case "scss": case "less":
                 support = require("@codemirror/lang-css").css(); break;
-            
+
             case "py": case "python":
                 support = require("@codemirror/lang-python").python(); break;
-            
+
             case "c": case "cpp": case "c++": case "h": case "hpp": case "cxx":
                 support = require("@codemirror/lang-cpp").cpp(); break;
-            
+
             case "java":
                 support = require("@codemirror/lang-java").java(); break;
-            
+
             case "json":
                 support = require("@codemirror/lang-json").json(); break;
-            
+
             case "rs": case "rust":
                 support = require("@codemirror/lang-rust").rust(); break;
-            
+
             case "php":
                 support = require("@codemirror/lang-php").php(); break;
-            
+
             case "go":
                 support = require("@codemirror/lang-go").go(); break;
-            
+
             case "sql": case "mysql": case "postgres":
                 support = require("@codemirror/lang-sql").sql(); break;
 
@@ -100,7 +100,7 @@ function initEditor() {
             history(),
             // キーマップ設定 (Ctrl+S 対応)
             keymap.of([
-                ...defaultKeymap, 
+                ...defaultKeymap,
                 ...historyKeymap,
                 {
                     key: "Mod-s",
@@ -119,7 +119,7 @@ function initEditor() {
             EditorView.lineWrapping,
             highlightActiveLine(),
             lineNumbers(),
-            
+
             EditorState.transactionFilter.of(tr => {
                 if (!tr.isUserEvent("input") || !tr.docChanged) return tr;
                 let changes = [];
@@ -146,7 +146,7 @@ function initEditor() {
         state: state,
         parent: document.getElementById("editor"),
     });
-    
+
     if (window.ipcRenderer) {
         window.ipcRenderer.on('url-title-fetched', (event, title, url, from, to) => {
             if (globalEditorView) {
@@ -213,7 +213,7 @@ async function renderFileTree(directoryPath) {
                                     currentFilePath = newPath;
                                 }
                             }
-                            
+
                             showSaveStatus('Moved!', 'success');
                             await renderFileTree(currentExplorerPath);
 
@@ -251,7 +251,7 @@ async function renderFileTree(directoryPath) {
         if (targetPath !== rootLibraryPath && targetPath.startsWith(rootLibraryPath)) {
             const separator = targetPath.includes('\\') ? '\\' : '/';
             let parentDir = targetPath.substring(0, targetPath.lastIndexOf(separator));
-            
+
             if (parentDir.length >= rootLibraryPath.length) {
                 const li = document.createElement('li');
                 li.innerHTML = `<span class="li-icon">↩️</span> ..`;
@@ -364,7 +364,7 @@ function showSaveStatus(msg, type) {
     if (el) {
         el.textContent = msg;
         el.className = `save-status-visible ${type}`;
-        
+
         if (saveStatusTimeout) clearTimeout(saveStatusTimeout);
         saveStatusTimeout = setTimeout(() => {
             el.className = 'save-status-hidden';
@@ -455,15 +455,15 @@ function toggleLinePrefix(view, prefix) {
     const { from } = state.selection.main;
     const line = state.doc.lineAt(from);
     const match = line.text.match(/^\s*(#+\s*)/);
-    
+
     if (match && match[1].trim() === prefix.trim()) {
         dispatch({ changes: { from: line.from, to: line.from + match[0].length, insert: "" } });
     } else {
         const insertText = prefix.endsWith(' ') ? prefix : prefix + ' ';
         if (match) {
-             dispatch({ changes: { from: line.from, to: line.from + match[0].length, insert: insertText } });
+            dispatch({ changes: { from: line.from, to: line.from + match[0].length, insert: insertText } });
         } else {
-             dispatch({ changes: { from: line.from, to: line.from, insert: insertText } });
+            dispatch({ changes: { from: line.from, to: line.from, insert: insertText } });
         }
     }
     view.focus();
@@ -474,10 +474,10 @@ function toggleMark(view, mark) {
     const { state, dispatch } = view;
     const { from, to } = state.selection.main;
     const selectedText = state.sliceDoc(from, to);
-    
+
     const extendedFrom = from - mark.length;
     const extendedTo = to + mark.length;
-    
+
     if (extendedFrom >= 0 && extendedTo <= state.doc.length) {
         const surroundingText = state.sliceDoc(extendedFrom, extendedTo);
         if (surroundingText.startsWith(mark) && surroundingText.endsWith(mark)) {
@@ -490,6 +490,83 @@ function toggleMark(view, mark) {
     view.focus();
 }
 
+// --- リスト操作用ヘルパー関数 ---
+
+// リストの切り替え (番号付き <-> 箇条書き <-> なし)
+function toggleList(view, type) {
+    if (!view) return;
+    const { state, dispatch } = view;
+    const { from, to } = state.selection.main;
+    const startLine = state.doc.lineAt(from);
+    const endLine = state.doc.lineAt(to);
+    let changes = [];
+
+    for (let i = startLine.number; i <= endLine.number; i++) {
+        const line = state.doc.line(i);
+        const text = line.text;
+        // 既存のリスト記法を検出
+        const bulletMatch = text.match(/^(\s*)([-*+] )\s*/); // "- " など
+        const orderedMatch = text.match(/^(\s*)(\d+\. )\s*/); // "1. " など
+
+        if (type === 'ul') { // 箇条書きにしたい
+            if (bulletMatch) {
+                // 既に箇条書きなら解除
+                changes.push({ from: line.from + bulletMatch[1].length, to: line.from + bulletMatch[0].length, insert: "" });
+            } else if (orderedMatch) {
+                // 番号付きなら箇条書きに置換
+                changes.push({ from: line.from + orderedMatch[1].length, to: line.from + orderedMatch[0].length, insert: "- " });
+            } else {
+                // 新規追加
+                changes.push({ from: line.from, insert: "- " });
+            }
+        } else if (type === 'ol') { // 番号付きにしたい
+            if (orderedMatch) {
+                // 既に番号付きなら解除
+                changes.push({ from: line.from + orderedMatch[1].length, to: line.from + orderedMatch[0].length, insert: "" });
+            } else if (bulletMatch) {
+                // 箇条書きなら番号付きに置換
+                changes.push({ from: line.from + bulletMatch[1].length, to: line.from + bulletMatch[0].length, insert: "1. " });
+            } else {
+                // 新規追加
+                changes.push({ from: line.from, insert: "1. " });
+            }
+        }
+    }
+    dispatch({ changes });
+    view.focus();
+}
+
+// インデントの増減
+function modifyIndent(view, direction) {
+    if (!view) return;
+    const { state, dispatch } = view;
+    const { from, to } = state.selection.main;
+    const startLine = state.doc.lineAt(from);
+    const endLine = state.doc.lineAt(to);
+    let changes = [];
+
+    for (let i = startLine.number; i <= endLine.number; i++) {
+        const line = state.doc.line(i);
+        const text = line.text;
+
+        if (direction === 'increase') {
+            // インデント追加 (スペース2つ)
+            changes.push({ from: line.from, insert: "  " });
+        } else {
+            // インデント削除
+            if (text.startsWith("  ")) {
+                changes.push({ from: line.from, to: line.from + 2, insert: "" });
+            } else if (text.startsWith("\t")) {
+                changes.push({ from: line.from, to: line.from + 1, insert: "" });
+            } else if (text.startsWith(" ")) {
+                changes.push({ from: line.from, to: line.from + 1, insert: "" });
+            }
+        }
+    }
+    dispatch({ changes });
+    view.focus();
+}
+
 function insertLink(view) {
     if (!view) return;
     const { state, dispatch } = view;
@@ -498,7 +575,7 @@ function insertLink(view) {
     const text = selectedText || "link";
     dispatch({
         changes: { from: from, to: to, insert: `[${text}](url)` },
-        selection: { anchor: from + text.length + 3, head: from + text.length + 6 } 
+        selection: { anchor: from + text.length + 3, head: from + text.length + 6 }
     });
     view.focus();
 }
@@ -544,6 +621,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById("toolbar-link")?.addEventListener('click', () => insertLink(globalEditorView));
     document.getElementById("toolbar-code")?.addEventListener('click', () => toggleMark(globalEditorView, "`"));
 
+document.getElementById("toolbar-ol")?.addEventListener('click', () => toggleList(globalEditorView, 'ol'));
+    document.getElementById("toolbar-ul")?.addEventListener('click', () => toggleList(globalEditorView, 'ul'));
+    document.getElementById("toolbar-indent-inc")?.addEventListener('click', () => modifyIndent(globalEditorView, 'increase'));
+    document.getElementById("toolbar-indent-dec")?.addEventListener('click', () => modifyIndent(globalEditorView, 'decrease'));
     window.electronAPI.onRefreshFileTree(() => {
         renderFileTree(currentExplorerPath);
     });

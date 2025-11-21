@@ -124,21 +124,30 @@ input.rename-input {
 
 /* --- 3. メインエリア & ツールバー --- */
 #main-content {
-    flex: 1; display: flex; flex-direction: row; overflow: hidden;
+    flex: 1; 
+    display: flex; 
+    flex-direction: row; /* activity-bar と content-area は横並び */
+    overflow: hidden;
 }
 
-/* サイドバー開閉ボタンエリア */
+/* ★追加: 右側のエリア（ツールバー＋エディタ）の設定 */
+#content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* ここを縦並びにする！ */
+    overflow: hidden;
+    width: 100%; /* 幅いっぱいに */
+    background-color: #ffffff;
+}
+
+/* サイドバー開閉ボタンエリア (変更なし) */
 #activity-bar {
     width: 24px;
     background-color: #f3f3f3;
     border-right: 1px solid #e0e0e0;
     display: flex; align-items: flex-start; justify-content: center;
     padding-top: 10px; cursor: pointer;
-}
-#activity-bar:hover { background-color: #e0e0e0; }
-#sidebar-toggle-btn {
-    border: none; background: none; cursor: pointer;
-    color: #666; font-weight: bold;
+    flex-shrink: 0; /* 縮まないように */
 }
 
 /* ツールバー */
@@ -396,3 +405,65 @@ div.cm-line:has(.cm-code-footer) {
     background-color: #f0f0f0;
     border: none; /* 枠線は出さない */
 }
+
+/* メインボタンのスタイル調整 */
+.toolbar-icon-dropdown #toolbar-list-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 10px; /* ▼のサイズ */
+}
+.toolbar-icon-dropdown #toolbar-list-menu svg {
+    margin-right: 2px;
+}
+
+/* プルダウンメニューのコンテナ (横並びにする) */
+.toolbar-icon-menu {
+    display: none; /* 初期状態は非表示 */
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 2px;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    z-index: 100;
+    padding: 4px;
+    
+    /* ★重要: 中身を横並びにする設定 */
+    flex-direction: row; /* 横方向に並べる */
+    gap: 4px; /* ボタン間の隙間 */
+    min-width: auto; /* 幅は中身に合わせる */
+    white-space: nowrap; /* 折り返し防止 */
+}
+
+/* ホバー時に表示 (flexで表示させる) */
+.toolbar-dropdown-container:hover .toolbar-icon-menu {
+    display: flex; 
+}
+
+/* プルダウン内のアイコンボタン */
+.toolbar-icon-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; /* 正方形にする */
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent; /* 透明な枠線 */
+    border-radius: 4px;
+    background: transparent;
+    color: #333;
+    cursor: pointer;
+}
+
+.toolbar-icon-menu button:hover {
+    background-color: #f0f0f0;
+    border-color: #ccc; /* ホバー時に枠線を表示 */
+}
+
+/* .toolbar-icon-menu button svg {
+} */

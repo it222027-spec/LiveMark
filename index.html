@@ -32,7 +32,8 @@
                 <button id="sidebar-toggle-btn" title="サイドバー切替">❮</button>
             </div>
 
-            <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+            <div id="content-area">
+
                 <div id="toolbar">
                     <button id="btn-save-file" title="上書き保存 (Ctrl+S)">💾</button>
                     <span class="separator">|</span>
@@ -43,19 +44,42 @@
 
                     <button id="toolbar-h2">H2</button>
                     <button id="toolbar-h3">H3</button>
-                    <div class="toolbar-dropdown-container">
-                        <button id="toolbar-hn" title="その他の見出し">Hn ▼</button>
+                    <div class="toolbar-dropdown-container toolbar-icon-dropdown">
+                        <button id="toolbar-hn">Hn ▼</button>
                         <div class="toolbar-dropdown-menu">
                             <button id="toolbar-h4">H4</button>
                             <button id="toolbar-h5">H5</button>
                             <button id="toolbar-h6">H6</button>
                         </div>
                     </div>
+
                     <button id="toolbar-bold" style="font-weight:bold;">B</button>
                     <button id="toolbar-italic" style="font-style:italic;">I</button>
                     <button id="toolbar-strike" style="text-decoration: line-through;">S</button>
                     <button id="toolbar-link">Link</button>
                     <button id="toolbar-code">Code</button>
+
+                    <div class="toolbar-dropdown-container toolbar-icon-dropdown">
+                        <button id="toolbar-list-menu" title="リスト操作">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <line x1="8" y1="6" x2="21" y2="6"></line>
+                                <line x1="8" y1="12" x2="21" y2="12"></line>
+                                <line x1="8" y1="18" x2="21" y2="18"></line>
+                                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                            </svg>
+                            ▼
+                        </button>
+                        <div class="toolbar-dropdown-menu toolbar-icon-menu">
+                            <button id="toolbar-ol" title="番号付きリスト">1.</button>
+                            <button id="toolbar-ul" title="箇条書きリスト">•</button>
+                            <button id="toolbar-indent-dec" title="インデント減">⇤</button>
+                            <button id="toolbar-indent-inc" title="インデント増">⇥</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="editor-container">
@@ -63,9 +87,8 @@
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="renderer.js"></script>
+        <script src="renderer.js"></script>
 </body>
 
 </html>
